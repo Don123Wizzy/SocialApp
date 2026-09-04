@@ -8,4 +8,11 @@ interface HomeFeedRepository {
     suspend fun likePost (post : Post)
     suspend fun deletePost(post: Post)
     suspend fun editPost(post: Post)
+
+    suspend fun followPost (targetUserId : String)
+
+    suspend fun unFollowPost (targetUserId: String)
+
+    fun getFollowingUserIds(): Flow<Set<String>>
+
 }

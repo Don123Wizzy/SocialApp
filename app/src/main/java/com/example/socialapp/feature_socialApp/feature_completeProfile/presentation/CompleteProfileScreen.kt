@@ -110,8 +110,6 @@ class CompleteProfileScreen() : AppCompatActivity() {
         }
 
 
-
-
         binding.etJobTitle.addTextChangedListener {
             viewModel.onEvents(CompleteProfileEvents.JobTitle(it.toString()))
         }

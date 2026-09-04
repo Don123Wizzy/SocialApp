@@ -75,7 +75,8 @@ open class LoginRepositoryImpl @Inject constructor(
             val userDocument = Users(
                 name = googleUserName,
                 email = googleEmail,
-                userProfileImage = googlePhotoUrl?.toString()
+                userProfileImage = googlePhotoUrl?.toString(),
+                lowerCaseName = googleUserName?.lowercase()
             )
             FirebaseFirestore.getInstance().collection(FireStoreCollections.USERS).document(uid)
                 .set(userDocument).await()

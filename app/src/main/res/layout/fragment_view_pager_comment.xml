@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".feature_socialApp.feature_other_user_profile.presentation.viewPagerScreens.ViewPagerCommentFragment">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/otherUserProfileCommentRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:listitem="@layout/fragment_view_pager_comment_item_view_holder"/>
+
+
+    <TextView
+        android:id="@+id/otherUserProfileCommentTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:textAlignment="center"
+        android:visibility="gone"
+        tools:text="Unable to load comments. Please try again." />
+
+    <ProgressBar
+        android:id="@+id/otherUserProfileCommentProgressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
+
+
+</FrameLayout>

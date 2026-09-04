@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/homeTab"
+        android:title="home"
+        android:icon="@drawable/home_state"
+        />
+
+    <item
+        android:id="@+id/messageTab"
+        android:title="message"
+        android:icon="@drawable/message_state"/>
+
+    <item
+        android:id="@+id/searchTab"
+        android:title="search"
+        android:icon="@drawable/search_state"/>
+
+    <item
+        android:id="@+id/profileTab"
+        android:title="profile"
+        android:icon="@drawable/profile_state"/>
+
+</menu>

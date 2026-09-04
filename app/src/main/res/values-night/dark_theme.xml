@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_main">#121212</color>      <!-- very dark background instead of white -->
+    <color name="bg_shape1">#37474F</color>    <!-- muted dark blue-gray -->
+    <color name="bg_shape2">#455A64</color>
+    <color name="interactive_button">#FFFFFFFF</color>
+    <color name="divider_line_color">#33FFFFFF</color>
+</resources>

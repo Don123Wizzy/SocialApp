@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Log
 import com.example.socialapp.feature_socialApp.config.CloudinaryConfig
 import com.example.socialapp.feature_socialApp.config.FireStoreCollections
+import com.example.socialapp.feature_socialApp.config.FireStoreUserFields
 import com.example.socialapp.feature_socialApp.data.remote.cloudinary.CloudinaryApi
 import com.example.socialapp.feature_socialApp.data.remote.cloudinary.MultiPartConverter
 import com.example.socialapp.feature_socialApp.feature_completeProfile.domain.error.CompleteProfileError
@@ -51,12 +52,13 @@ class CompleteProfileRepositoryImpl @Inject constructor(
             val userDocument = firestore.collection(FireStoreCollections.USERS).document(uid)
             userDocument.update(
                 mapOf(
-                    "jobTitle" to jobTitle,
-                    "bio" to bio,
-                    "userProfileImage" to uploadedProfileImageUrl
+                    FireStoreUserFields.JOB_TITLE to jobTitle,
+                    FireStoreUserFields.BIO to bio,
+                    FireStoreUserFields.USER_PROFILE_IMAGE to uploadedProfileImageUrl,
+                    FireStoreUserFields.USER_ID to uid
                 )
             ).await()
-            return Result.success(Unit)
+            Result.success(Unit)
         } catch (e: Exception) {
             Log.e("updateFireStore", "something went wrong!", e)
             Result.failure(CompleteProfileErrorException(CompleteProfileError.FireStoreUpdateFailed))

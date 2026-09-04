@@ -3,7 +3,7 @@ package com.example.socialapp.feature_socialApp.feature_completeProfile.domain.m
 import android.net.Uri
 
 data class CompleteProfileData(
-    val uri: Uri,
-    val jobTitle: String,
-    val bio: String
+    val uri: Uri? = null,
+    val jobTitle: String = "",
+    val bio: String = ""
 )

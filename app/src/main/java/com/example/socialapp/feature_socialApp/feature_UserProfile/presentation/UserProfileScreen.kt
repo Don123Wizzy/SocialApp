@@ -32,15 +32,22 @@ class UserProfileScreen : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             uri?.let {
                 Glide.with(this).load(it).into(binding.imProfileImage2)
+                viewModel.onEvents(UserProfileEvents.UploadImage(it))
             }
+
         }
 
     private var createImageUri: Uri? = null
     private val cameraImageLauncher =
         registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
             if (success) {
-                Glide.with(this).load(createImageUri).into(binding.imProfileImage2)
+                createImageUri?.let {
+                    Glide.with(this).load(it).into(binding.imProfileImage2)
+                    viewModel.onEvents(UserProfileEvents.UploadImage(it))
+                }
+
             }
+
 
         }
 
@@ -85,20 +92,38 @@ class UserProfileScreen : AppCompatActivity() {
                             is UserProfileEvents.EditUserVisualDetailsButton -> {
                                 createBottomSheet()
                             }
+
                             is UserProfileEvents.FetchProfileFailedError -> {
-                                Toast.makeText(this@UserProfileScreen, userProfileEvents.errorMessage, Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    this@UserProfileScreen,
+                                    userProfileEvents.errorMessage,
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
+
                             is UserProfileEvents.StartEditActivity -> {
-                                val intent = Intent(this@UserProfileScreen, EditProfileScreen::class.java)
+                                val intent =
+                                    Intent(this@UserProfileScreen, EditProfileScreen::class.java)
                                 startActivity(intent)
+
                             }
+
+                            is UserProfileEvents.UserNotLoggedInError -> {
+                                Toast.makeText(
+                                    this@UserProfileScreen, userProfileEvents.errorMessage,
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+
+                            else -> {}
+
                         }
 
                     }
                 }
                 launch {
                     viewModel.uiState.collect { userProfileState ->
-                        Glide.with(binding.root).load(userProfileState.profileImage)
+                        Glide.with(binding.root).load(userProfileState.uploadedUrl)
                             .placeholder(R.drawable.ic_placeholder).into(binding.imProfileImage2)
                         binding.tvName.text = userProfileState.userName
                         binding.tvShortBio.text = userProfileState.bio

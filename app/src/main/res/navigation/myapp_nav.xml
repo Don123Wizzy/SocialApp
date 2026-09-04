@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tool="http://schemas.android.com/tools"
+    android:id="@+id/myapp_nav"
+    app:startDestination="@id/HomeFragment">
+
+    <fragment
+        android:id="@+id/HomeFragment"
+        android:name="com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.HomeFragmentScreen"
+        android:label="HomeFragment"
+        tool:layout="@layout/fragment_home"
+        />
+
+    <action
+        android:id="@+id/HomeFragment_to_ContactFragment"
+        app:destination="@id/ContactFragment"/>
+
+
+
+    <fragment
+        android:id="@+id/ContactFragment"
+        android:name="com.example.socialapp.ChatFragment"
+        android:label="ContactFragment"
+        tool:layout="@layout/fragment_chat"/>
+
+
+    <action
+        android:id="@+id/ContactFragment_to_SearchFragment"
+        app:destination="@id/Search_fragment"/>
+
+
+    <fragment
+        android:id="@+id/Search_fragment"
+        android:name="com.example.socialapp.feature_socialApp.feature_search_fragment.presentation.SearchFragmentScreen"
+        android:label="SearchFragment"
+        tool:layout="@layout/fragment_search"/>
+
+    <action
+        android:id="@+id/SearchFragment_to_ProfileFragment"
+        app:destination="@id/ProfileFragment"/>
+
+
+    <fragment
+        android:id="@+id/ProfileFragment"
+        android:name="com.example.socialapp.feature_socialApp.feature_profileFragment.presentation.ProfileFragmentScreen"
+        android:label="ProfileFragment"
+        tool:layout="@layout/fragment_profile"/>
+
+
+</navigation>

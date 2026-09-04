@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_name">SocialApp</string>
+
+    <string name="default_web_client_id">
+    379527276756-90oupbmcplfo14jjuvfer17e6ta7bi3i.apps.googleusercontent.com
+</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="fullName">%1$s %2$s</string>
+    <string name="name">Ajewole williams</string>
+    <string name="specification">Android app developer</string>
+    <string name="Bio">Bio:</string>
+    <string name="what_you_do">Experienced mobile android developer. we specialize at making businesses look great through design and code</string>
+    <string name="connect">connect +</string>
+    <string name="comment_close_button">close</string>
+    <string name="send_comment">Send Comment</string>
+
+    <string name="comment_post_button">post</string>
+    <string name="post_comment_editText_hint">Share your Ideas…</string>
+    <string name="comment_editText_hint">Make a comment…</string>
+    <string name="content_description_of_user_commentImage">comment image</string>
+
+    <!-- comment_item_feed used Strings -->
+    <string name="more">More options</string>
+    <string name="Reply">Reply</string>
+
+    <!-- search_user_not_found -->
+    <string name="no_users_found">No users found</string>
+
+    <!-- other_user_profile -->
+    <string name="cover_image">cover_image</string>
+    <string name="profile_picture">profile_picture</string>
+    <string name="Followers">Followers</string>
+    <string name="Message">Message</string>
+    <string name="No_Post_Yet">No Posts Yet</string>
+    <string name="No_Comment_Yet">No Comments Yet</string>
+
+</resources>

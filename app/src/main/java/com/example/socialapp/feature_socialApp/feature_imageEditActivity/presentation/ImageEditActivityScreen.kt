@@ -17,7 +17,6 @@ import com.canhub.cropper.CropImageContractOptions
 import com.canhub.cropper.CropImageOptions
 import com.example.socialapp.adapters.UserSelectedImageAdapter
 import com.example.socialapp.databinding.ActivityViewpager2Binding
-import com.example.socialapp.feature_socialApp.feature_commentActivity.presentation.CommentActivityScreen
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -144,22 +143,18 @@ class ImageEditActivityScreen : AppCompatActivity() {
                                 viewModel.uiState.value.uploadedUrls.let {
 
                                     val uploadedArrayList = ArrayList(it)
-                                    val intent = Intent(
-                                        this@ImageEditActivityScreen,
-                                        CommentActivityScreen::class.java
-                                    )
-                                    intent.putStringArrayListExtra(
-                                        "uploaded_urls",
-                                        uploadedArrayList
-                                    )
-                                    startActivity(intent)
+
+                                    val resultIntent = Intent().apply {
+                                        putStringArrayListExtra("uploaded_urls", uploadedArrayList)
+                                    }
+                                    setResult(RESULT_OK, resultIntent)
+                                    finish()
 
                                 }
 
                             }
 
-                            else -> {
-                            }
+                            else -> {}
 
                         }
 

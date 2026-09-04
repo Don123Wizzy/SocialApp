@@ -1,24 +1,31 @@
 package com.example.socialapp.feature_socialApp.feature_homeFragment.presentation
 
-import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
+import androidx.compose.ui.res.dimensionResource
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.socialapp.R
+import com.example.socialapp.adapters.ColouredSpace
 import com.example.socialapp.adapters.HomeFragmentAdapter
+import com.example.socialapp.data.Post
 import com.example.socialapp.databinding.FragmentHomeBinding
-import com.example.socialapp.feature_socialApp.feature_commentActivity.presentation.CommentActivityScreen
+import com.example.socialapp.feature_socialApp.config.NavigationArgs
+import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.presentation.CommentBottomSheetScreen
+import com.example.socialapp.feature_socialApp.feature_createPost.presentation.CreatePostScreen
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -27,7 +34,8 @@ class HomeFragmentScreen : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
-    private val viewModel : HomeFragmentViewModel by viewModels()
+    private val viewModel: HomeFragmentViewModel by viewModels()
+
     private lateinit var homeFragmentAdapter: HomeFragmentAdapter
     private var isBottomNavVisible = true
 
@@ -35,10 +43,10 @@ class HomeFragmentScreen : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         // Inflate the layout for this fragment
-       _binding = FragmentHomeBinding.inflate(inflater,container,false)
-        return binding.root
+        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        return _binding!!.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -46,28 +54,43 @@ class HomeFragmentScreen : Fragment() {
         (requireActivity() as AppCompatActivity).supportActionBar?.hide()
 
         homeFragmentAdapter = HomeFragmentAdapter(
-            onLikeClick = {
-                viewModel.onEvents(HomeFragmentEvents.LikeButton(it))
+            onLikeClick = { post ->
+                viewModel.onEvents(HomeFragmentEvents.LikeButton(post))
             },
-            onCommentClick = {
-                viewModel.onEvents(HomeFragmentEvents.CommentButton(it.userId))
+            onCommentClick = { post ->
+                viewModel.onEvents(HomeFragmentEvents.OpenCommentBottomSheet(post))
             },
             onProfileClick = {
                 viewModel.onEvents(HomeFragmentEvents.ProfileButton(it.userId))
             },
-            onMoreClick = {
-                viewModel.onEvents(HomeFragmentEvents.OnMoreButton(it.userId))
+            // The adapter passes the clicked Post and the View (three-dot icon)
+            // that was clicked. The Post identifies which item was selected,
+            // while the anchorView is used to position the PopupMenu beside that icon.
+            onMoreClick = { post, anchorView ->
+                showPopUpMenu(post, anchorView)
             },
             onShareClick = {
                 viewModel.onEvents(HomeFragmentEvents.ShareButton(it.userId))
             },
             onReadMoreClick = {
                 viewModel.onEvents(HomeFragmentEvents.ReadMoreReadLess(it.userId))
+            },
+
+            onFollowClick = { post ->
+                if (post.isFollowing) {
+                    viewModel.onEvents(HomeFragmentEvents.UnFollowButton(post.userId!!))
+                } else{
+                    viewModel.onEvents(HomeFragmentEvents.FollowButton(post.userId!!))
+                }
+
             }
         )
 
         binding.rvRecyclerView.layoutManager = LinearLayoutManager(requireActivity())
         binding.rvRecyclerView.adapter = homeFragmentAdapter
+        // Home feed adapter spacing initialization
+        val decoration = ColouredSpace(space = resources.getDimensionPixelSize(R.dimen.recycler_spacing))
+        binding.rvRecyclerView.addItemDecoration(decoration)
 
         setupBottomNavScrollListener()
 
@@ -76,25 +99,47 @@ class HomeFragmentScreen : Fragment() {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.event.collect { homeFragmentEvents ->
-                        when (homeFragmentEvents){
+                        when (homeFragmentEvents) {
                             is HomeFragmentEvents.FloatingActionButton -> {
-                                val intent = Intent(requireActivity(), CommentActivityScreen::class.java)
+                                val intent =
+                                    Intent(requireActivity(), CreatePostScreen::class.java)
                                 startActivity(intent)
-                                requireActivity().finish()
                             }
-                            else -> {}
 
+                            is HomeFragmentEvents.OpenCommentBottomSheet -> {
+                                val commentBottomSheetScreen = CommentBottomSheetScreen()
+                                //argument property is used to carry information that is used to start a fragment
+                                // bundleOf() and Bundle is analogous to mutableListOf() and MutableList(My example😂)
+                                // bundleOf() and mutableListOf() are factory function that is used to create and returns an objet
+                                commentBottomSheetScreen.arguments =
+                                    bundleOf( NavigationArgs.DOCUMENT_ID to homeFragmentEvents.post.documentId)
+                                commentBottomSheetScreen.show(
+                                    parentFragmentManager,
+                                    "CommentBottomSheet"
+                                )
+                            }
+
+                            else -> {}
                         }
 
                     }
                 }
                 launch {
                     viewModel.uiState.collect { homeFragmentState ->
-                        Log.d("HOME_STATE", "Posts size: ${homeFragmentState.posts.size}")
+
+
+
                         homeFragmentAdapter.submitList(homeFragmentState.posts)
+
+                        // I exposed the followButtonState to the HomeFragment adapter lass
+                        //understand the fragment screen could not display it as it contains only a recycler view
+                        // The adapter is what displays the view
+                        // so i have to expose the state to the adapter lass
+                        homeFragmentAdapter.followButtonState = homeFragmentState.followButtonState
+
                     }
                 }
 
@@ -102,6 +147,34 @@ class HomeFragmentScreen : Fragment() {
         }
     }
 
+    private fun showPopUpMenu(post: Post, anchorView: View) {
+        val popOutMenu = PopupMenu(
+            requireContext(),
+            anchorView
+        )
+        popOutMenu.inflate(R.menu.pop_menu)
+
+        popOutMenu.setOnMenuItemClickListener { menuItem ->
+            when (menuItem.itemId) {
+                R.id.menu_edit -> {
+                    viewModel.onEvents(
+                        HomeFragmentEvents.EditButton(post)
+                    )
+                    true
+                }
+
+                R.id.menu_delete -> {
+                    viewModel.onEvents(
+                        HomeFragmentEvents.DeleteButton(post)
+                    )
+                    true
+                }
+
+                else -> false
+            }
+        }
+        popOutMenu.show()
+    }
 
     interface BottomNavController {
         fun hideBottomNav()

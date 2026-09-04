@@ -3,5 +3,6 @@ package com.example.socialapp.feature_socialApp.feature_homeFragment.presentatio
 import com.example.socialapp.data.Post
 
 data class HomeFragmentState(
-    val posts : List<Post> = emptyList()
+    val posts : List<Post> = emptyList(),
+    val followButtonState: FollowButtonState = FollowButtonState.Initial
 )

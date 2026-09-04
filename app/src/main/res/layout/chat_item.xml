@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fitsSystemWindows="true"
+    android:layout_width="match_parent"
+    android:layout_height="80dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+
+    <!-- Profile Picture -->
+    <ImageView
+        android:id="@+id/imProfilePic"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:scaleType="centerCrop"
+        android:contentDescription="profile_picture"
+        android:background="@drawable/circle_background"
+        android:padding="2dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <!-- Username -->
+    <TextView
+        android:id="@+id/tvTextUser"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="John Doe"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        app:layout_constraintStart_toEndOf="@id/imProfilePic"
+        app:layout_constraintTop_toTopOf="@id/imProfilePic"
+        app:layout_constraintEnd_toStartOf="@id/tvTextTime"
+        app:layout_constraintHorizontal_bias="0" />
+
+    <!-- Last Message -->
+    <TextView
+        android:id="@+id/tvLastMessage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Hello, how are you?"
+        android:textSize="14sp"
+        android:textColor="#757575"
+        app:layout_constraintStart_toEndOf="@id/imProfilePic"
+        app:layout_constraintTop_toBottomOf="@id/tvTextUser"
+        app:layout_constraintEnd_toStartOf="@id/tvUnreadMessagesCount"
+        app:layout_constraintBottom_toBottomOf="@id/imProfilePic" />
+
+    <!-- Timestamp -->
+    <TextView
+        android:id="@+id/tvTextTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="12:45 PM"
+        android:textSize="12sp"
+        android:textColor="#999999"
+        app:layout_constraintTop_toTopOf="@id/tvTextUser"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Unread Messages Badge -->
+    <TextView
+        android:id="@+id/tvUnreadMessagesCount"
+        android:layout_width="20dp"
+        android:layout_height="0dp"
+        android:layout_marginEnd="@dimen/space_s"
+        android:background="@drawable/circle_unread_bg"
+        android:gravity="center"
+        android:text="2"
+        android:textColor="@android:color/white"
+        android:textSize="12sp"
+        android:visibility="visible"
+        app:layout_constraintTop_toBottomOf="@id/tvLastMessage"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

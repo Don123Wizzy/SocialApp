@@ -33,17 +33,19 @@
         </activity>
 
 
-        <activity android:name=".CreateAccount"/>
+
         <activity android:name=".MainActivity"/>
-        <activity android:name=".UserProfile"/>
-        <activity android:name=".EditProfile"/>
         <activity android:name=".SettingsActivity"/>
         <activity android:name=".ReportActivity"/>
-        <activity android:name=".CommentActivity"/>
         <activity android:name=".NotificationActivity"/>
+        <activity android:name=".feature_socialApp.feature_other_user_profile.presentation.OtherUserProfileScreen"/>
+        <activity android:name=".feature_socialApp.feature_completeProfile.presentation.CompleteProfileScreen"/>
         <activity android:name=".feature_socialApp.feature_imageEditActivity.presentation.ImageEditActivityScreen"/>
-        <activity android:name=".feature_socialApp.feature_commentActivity.presentation.CommentActivityScreen"/>
-        <activity android:name=".editPakage.ViewPager2Activity"/>
+        <activity android:name=".feature_socialApp.feature_create_acct.presentation.CreateAcctScreen"/>
+        <activity android:name=".feature_socialApp.feature_createPost.presentation.CreatePostScreen"/>
+        <activity android:name=".feature_socialApp.feature_UserProfile.presentation.UserProfileScreen"/>
+        <activity android:name=".feature_socialApp.feature_editProfile.presentation.EditProfileScreen"/>
+
         <activity android:name=".editPakage.ProfilePhotoEditorActivity"/>
 
 

@@ -1,10 +1,14 @@
 package com.example.socialapp.feature_socialApp.feature_UserProfile.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.socialapp.feature_socialApp.feature_UserProfile.domain.error.UserProfileError
 import com.example.socialapp.feature_socialApp.feature_UserProfile.domain.error.UserProfileException
+import com.example.socialapp.feature_socialApp.feature_UserProfile.domain.use_case.EditProfileImageUseCase
 import com.example.socialapp.feature_socialApp.feature_UserProfile.domain.use_case.GetProfileUseCase
+import com.example.socialapp.feature_socialApp.feature_profileFragment.domain.model.UserDetailError
+import com.example.socialapp.feature_socialApp.feature_profileFragment.domain.model.UserDetailException
+import com.example.socialapp.feature_socialApp.feature_profileFragment.presentation.ProfileFragmentEvents
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +19,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class UserProfileViewModel @Inject constructor(
-    private val getProfileUseCase: GetProfileUseCase
+    private val getProfileUseCase: GetProfileUseCase,
+    private val editProfileImageUseCase: EditProfileImageUseCase
 ) : ViewModel() {
 
     init {
@@ -38,14 +43,27 @@ class UserProfileViewModel @Inject constructor(
         when (events) {
             is UserProfileEvents.EditUserVisualDetailsButton -> {
                 sendOneTimeEvents(UserProfileEvents.EditUserVisualDetailsButton)
+                getUserProfile()
 
             }
 
             is UserProfileEvents.EditUserWrittenDetailsButton -> {
                 sendOneTimeEvents(UserProfileEvents.EditUserWrittenDetailsButton)
             }
+
             is UserProfileEvents.StartEditActivity -> {
                 sendOneTimeEvents(UserProfileEvents.StartEditActivity)
+            }
+
+            is UserProfileEvents.UploadImage -> {
+                val uri = events.uri
+                viewModelScope.launch {
+                    uri?.let {
+                        editProfileImageUseCase(it)
+                    }
+                }
+
+
             }
             else -> {}
 
@@ -54,32 +72,37 @@ class UserProfileViewModel @Inject constructor(
 
     private fun getUserProfile() {
         viewModelScope.launch {
-            val result = getProfileUseCase()
-            result.fold(
-                onSuccess = { userProfileData ->
+            try {
+                val getUserDocument = getProfileUseCase()
+                getUserDocument.collect { colletedUserDocument ->
+                    val name = colletedUserDocument.name
+                    val jobTitle = colletedUserDocument.jobTitle
+                    val bio = colletedUserDocument.bio
                     _uiState.value = _uiState.value.copy(
-                        profileImage = userProfileData.userProfileImage,
-                        userName = userProfileData.userName,
-                        jobTitle = userProfileData.jobTitle,
-                        bio = userProfileData.bio
+                        userName = name,
+                        jobTitle = jobTitle,
+                        bio = bio,
+                        uploadedUrl = colletedUserDocument.userProfileImage
+
                     )
 
-                },
-                onFailure = { exception ->
-                    when(exception){
-                        is UserProfileException ->{
-                            when(exception.error){
-                                is UserProfileError.FetchProfileFailed -> {
-                                    sendOneTimeEvents(UserProfileEvents.FetchProfileFailedError("We couldn't load your profile. Please check your internet connection and try again."))
-                                }
+                }
+            } catch (e: Exception) {
+                when (e){
+                    is UserDetailException -> // checking whether the exception is my application error
+                        when (e.error){  // if it is, which one of the children errors in the sealed interface it is??
+                            is UserDetailError.FetchUserDetailsFailed -> {
+                                sendOneTimeEvents(UserProfileEvents.FetchProfileFailedError("We couldn't load your profile. Please check your internet connection"))
+                            }
+                            is UserDetailError.UserNotLoggedIn -> {
+                                sendOneTimeEvents(UserProfileEvents.UserNotLoggedInError("You’re not signed in. Please sign in and try again."))
                             }
                         }
-
-                    }
-
-
                 }
-            )
+
+            }
+
+
         }
     }
 }

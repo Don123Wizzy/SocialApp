@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "379527276756",
+    "project_id": "don-wizzy-social-app",
+    "storage_bucket": "don-wizzy-social-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:379527276756:android:d0f4e87f6f095a5b597341",
+        "android_client_info": {
+          "package_name": "com.example.socialapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWYEzQtVIzeZ61_YzSZyObeRaPumxRJtE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "379527276756",
+    "firebase_url": "https://don-wizzy-social-app-default-rtdb.firebaseio.com",
+    "project_id": "don-wizzy-social-app",
+    "storage_bucket": "don-wizzy-social-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:379527276756:android:d0f4e87f6f095a5b597341",
+        "android_client_info": {
+          "package_name": "com.example.socialapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "379527276756-qdimogesqbd6i2v2dsc98vij7aj84d0t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.socialapp",
+            "certificate_hash": "dcacf65308469f4fac8e91a984627dc223464473"
+          }
+        },
+        {
+          "client_id": "379527276756-90oupbmcplfo14jjuvfer17e6ta7bi3i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWYEzQtVIzeZ61_YzSZyObeRaPumxRJtE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "379527276756-90oupbmcplfo14jjuvfer17e6ta7bi3i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
