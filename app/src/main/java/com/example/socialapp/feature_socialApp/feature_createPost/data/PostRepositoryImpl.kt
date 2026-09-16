@@ -31,13 +31,13 @@ class PostRepositoryImpl @Inject constructor(
 
         val documentId = firestore.collection(FireStoreCollections.POSTS).document()
         val content = post.content
-        val uploadedUrls = post.uploadedUrl
+        val uploadedPostImages = post.uploadedPostImages
         val timeStamp = System.currentTimeMillis()
 
         val userPost = Post(
             content = content,
             userId = uid,
-            imagePostList = uploadedUrls,
+            imagePostList = uploadedPostImages,
             name = name,
             timestamp = timeStamp,
             documentId = documentId.id,

@@ -2,13 +2,13 @@ package com.example.socialapp.feature_socialApp.feature_createPost.presentation
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.doOnLayout
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -16,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.socialapp.MainActivity
 import com.example.socialapp.adapters.PostPreviewAdapter
+import com.example.socialapp.data.PostImage
 import com.example.socialapp.databinding.ActivityCommentBinding
 //import com.example.socialapp.editPakage.ViewPager2Activity
 import com.example.socialapp.feature_socialApp.feature_imageEditActivity.presentation.ImageEditActivityScreen
@@ -26,7 +27,7 @@ import kotlinx.coroutines.launch
 class CreatePostScreen : AppCompatActivity() {
     private lateinit var binding: ActivityCommentBinding // auto-generated class by viewBindinding for the comment.xml file, binding holds a instance to that class
     private val viewModel: CreatePostViewModel by viewModels()
-    private var listOfReceivedUrlsFromImageEditActivityScreen = arrayListOf<String>()
+    private var receivedPostImages = arrayListOf<PostImage>()
     private var adapter = PostPreviewAdapter()
 
 
@@ -34,7 +35,6 @@ class CreatePostScreen : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
             if (uris.isNotEmpty()) {
                 viewModel.onEvents(CreatePostEvents.OnImageSelected(uris))
-                Log.d("Flow", "1. Picked ${uris.size} images")
 
             }
         }
@@ -43,12 +43,12 @@ class CreatePostScreen : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult())
         { result ->
             if (result.resultCode == RESULT_OK) {
-                listOfReceivedUrlsFromImageEditActivityScreen =
-                    result.data?.getStringArrayListExtra("uploaded_urls") ?: arrayListOf()
-                listOfReceivedUrlsFromImageEditActivityScreen.let {
+                receivedPostImages =
+                    result.data?.getParcelableArrayListExtra<PostImage>("uploaded_postImage") ?: arrayListOf()
+                receivedPostImages.let {
                     viewModel.onEvents(
-                        CreatePostEvents.OnUploadedUrls(
-                            listOfReceivedUrlsFromImageEditActivityScreen
+                        CreatePostEvents.OnUploadedPostImages(
+                            receivedPostImages
                         )
                     )
                 }
@@ -64,9 +64,9 @@ class CreatePostScreen : AppCompatActivity() {
         binding = ActivityCommentBinding.inflate(layoutInflater) // turning the outermost hierarchy and it nested items into real view
         setContentView(binding.root) // making it visible on screen
         supportActionBar?.hide()
-        val postPreviewAdapter = binding.rcImageVisuals
+        val postPreviewAdapter = binding.postImageViewPager
         postPreviewAdapter.adapter = adapter
-        postPreviewAdapter.layoutManager = LinearLayoutManager(this)
+
 
 
 //        listOfReceivedUrlsFromImageEditActivityScreen = intent.getStringArrayListExtra("uploaded_urls") ?: emptyList()
@@ -105,7 +105,7 @@ class CreatePostScreen : AppCompatActivity() {
                     viewModel.oneTimeEvents.collect { event ->
                         when (event) {
                             is CreatePostEvents.OneTime.CloseImageViewButtonIcon -> {
-                                binding.rcImageVisuals.visibility = View.GONE
+                                binding.postImageViewPager.visibility = View.GONE
                                 binding.imReEdit.visibility = View.GONE
                                 binding.imCancel.visibility = View.GONE
 
@@ -174,7 +174,17 @@ class CreatePostScreen : AppCompatActivity() {
                             binding.etUserPostComment1.setText(state.ideaMessage)
                         }
                         binding.btnCommentPost.isEnabled = state.ideaMessage.isNotEmpty()
-                        adapter.submitList(state.uploadedUrls)
+
+                        if (state.uploadedPostImage.isNotEmpty()){
+                            calculatePostImageViewPagerHeight(state)
+                            binding.postImageViewPager.visibility = View.VISIBLE
+                            adapter.submitList(state.uploadedPostImage)
+
+                        }else{
+                            binding.postImageViewPager.visibility = View.GONE
+                            adapter.submitList(emptyList())
+                        }
+
 
                     }
                 }
@@ -182,6 +192,35 @@ class CreatePostScreen : AppCompatActivity() {
 
             }
 
+
+        }
+    }
+
+    //Hey i thought about this function myself appreciate
+    fun calculatePostImageViewPagerHeight (state: CreatePostState){
+
+        val uploadedUrls = state.uploadedPostImage
+
+
+        // Giving the postImageViewPager the height of the first Image
+
+        val firstImage = uploadedUrls.first()
+        val firstImageHeight = firstImage.height.toFloat()
+        val firstImageWidth = firstImage.width.toFloat()
+        val aspectRatio = firstImageHeight/firstImageWidth
+
+
+        // doOnLayout means
+        //Run this code after this View has gone through layout and its size is known
+        binding.postImageViewPager.doOnLayout { view ->
+            val postImageViewPagerWidth = view.width
+            //Hence
+            val postImageViewPagerHeight = (aspectRatio * postImageViewPagerWidth).toInt()
+
+            //The instructions that tell the ViewPager's parent how the ViewPager should be laid out.
+            view.layoutParams = view.layoutParams.apply {
+                this.height = postImageViewPagerHeight
+            }
 
         }
     }

@@ -9,7 +9,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.socialapp.R
 import com.example.socialapp.data.Post
+import com.example.socialapp.data.PostImage
 import com.example.socialapp.databinding.HomeFragmentFeedBinding
+import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.PostImageAdapter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -27,8 +29,11 @@ class ViewPagerPostAdapter(
 
     private val onFollowClick: (Post) -> Unit
 ) : ListAdapter<Post, ViewPagerPostAdapter.ViewPagerPostItemViewHolder>(diffCallback) {
+
+    private lateinit var postImageAdapter : PostImageAdapter
     inner class ViewPagerPostItemViewHolder(val binding: HomeFragmentFeedBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        private var currentPostImages: List<PostImage> = emptyList()
         fun bind(post: Post) {
 
             // =========================
@@ -51,14 +56,41 @@ class ViewPagerPostAdapter(
             // =========================
             // POST IMAGE
             // =========================
-            if (!post.imagePostList.isNullOrEmpty()) {
-                post.imagePostList?.firstOrNull()?.let { image ->
-                    Glide.with(binding.root).load(image).into(binding.ImContentDisplay)
-                }
-                binding.ImContentDisplay.visibility = View.VISIBLE
-            } else {
-                binding.ImContentDisplay.visibility = View.INVISIBLE
-            }
+//            postImageAdapter = PostImageAdapter()
+//            binding.viewPager.adapter = postImageAdapter
+//
+//            currentPostImages = post.imagePostList
+//
+//            postImageAdapter.submitList(post.imagePostList)
+//
+//            if (post.imagePostList.isNotEmpty()) {
+//
+//                binding.viewPager.visibility = View.VISIBLE
+//
+//                // Set the correct height for the current image
+//                val currentImage = post.imagePostList[0]
+//
+//                val viewPagerWidth = binding.viewPager.width
+//
+//                if (viewPagerWidth > 0 && currentImage.width > 0) {
+//
+//                    val newHeight =
+//                        (viewPagerWidth *
+//                                currentImage.height.toFloat() /
+//                                currentImage.width.toFloat())
+//                            .toInt()
+//
+//                    binding.viewPager.layoutParams =
+//                        binding.viewPager.layoutParams.apply {
+//                            height = newHeight
+//                        }
+//                }
+//
+//            } else {
+//
+//                binding.viewPager.visibility = View.GONE
+//                postImageAdapter.submitList(emptyList())
+//            }
 
 
             // =========================

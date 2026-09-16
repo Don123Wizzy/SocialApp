@@ -1,28 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:id="@+id/HomeFragment">
 
-    <!-- TODO: Update blank fragment layout -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/HomeFragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Posts -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        />
+        android:clipToPadding="false"
+        android:paddingBottom="100dp" />
 
+    <!-- Initial loading indicator -->
+    <ProgressBar
+        android:id="@+id/progressBarInitial"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone" />
 
+    <!-- Loading indicator for next page -->
+    <ProgressBar
+        android:id="@+id/progressBarPagination"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="90dp"
+        android:visibility="gone" />
+
+    <!-- Add Post FAB -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/btnFAB"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="80dp"
         android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="80dp"
         android:backgroundTint="@color/bg_main"
-        android:contentDescription="Add new Comment"
+        android:contentDescription="Add new post"
         android:src="@drawable/ic_plus" />
-
-
 
 </FrameLayout>

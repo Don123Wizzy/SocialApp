@@ -1,6 +1,5 @@
 package com.example.socialapp.feature_socialApp.feature_createPost.presentation
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.socialapp.feature_socialApp.feature_createPost.domain.use_case.CreatePostUseCase
@@ -15,7 +14,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CreatePostViewModel @Inject constructor(val createPostUseCase: CreatePostUseCase) : ViewModel() {
+class CreatePostViewModel @Inject constructor(val createPostUseCase: CreatePostUseCase) :
+    ViewModel() {
 
     //1) private var _oneTimeEvents = Channel<CommentActivityEvents>(Channel.BUFFERED)
     //This creating the a mutable variable variable of type CommentActivityEvents this is the pipeline
@@ -44,8 +44,7 @@ class CreatePostViewModel @Inject constructor(val createPostUseCase: CreatePostU
 
     // to place content in the channel pipe, a coroutine is needed
     // This is coroutine i used viewModelScope.launch{}
-    private fun sendOneTimeEvent(event : CreatePostEvents){
-        Log.d("Flow", "3. Sending event $event")
+    private fun sendOneTimeEvent(event: CreatePostEvents) {
         viewModelScope.launch {
             _oneTimeEvents.send(event)
         }
@@ -53,59 +52,77 @@ class CreatePostViewModel @Inject constructor(val createPostUseCase: CreatePostU
     }
 
 
+    fun onEvents(commentActivityEvents: CreatePostEvents) {
 
-    fun onEvents (commentActivityEvents : CreatePostEvents) {
-
-        when (commentActivityEvents){
+        when (commentActivityEvents) {
             is CreatePostEvents.OneTime.CloseCommentCreate -> {
-               sendOneTimeEvent(CreatePostEvents.OneTime.CloseCommentCreate)
+                sendOneTimeEvent(CreatePostEvents.OneTime.CloseCommentCreate)
             }
+
             is CreatePostEvents.OneTime.CloseImageViewButtonIcon -> {
-               sendOneTimeEvent(CreatePostEvents.OneTime.CloseImageViewButtonIcon)
+                sendOneTimeEvent(CreatePostEvents.OneTime.CloseImageViewButtonIcon)
             }
+
             is CreatePostEvents.OnImageSelected -> {
-              _state.value = _state.value.copy(
-                  selectedUri = commentActivityEvents.uris
-              )
-                sendOneTimeEvent(CreatePostEvents.OneTime.NavigatingToEditingScreen(commentActivityEvents.uris))
-                Log.d("Flow", "2. OnImageSelected")
+                _state.value = _state.value.copy(
+                    selectedUri = commentActivityEvents.uris
+                )
+                sendOneTimeEvent(
+                    CreatePostEvents.OneTime.NavigatingToEditingScreen(
+                        commentActivityEvents.uris
+                    )
+                )
+
 
             }
+
             is CreatePostEvents.OneTime.ReselectGalleryImagePicker -> {
                 sendOneTimeEvent(CreatePostEvents.OneTime.ReselectGalleryImagePicker)
             }
+
             is CreatePostEvents.ShareIdea -> {
                 _state.value = _state.value.copy(
                     ideaMessage = commentActivityEvents.message
                 )
             }
-            is CreatePostEvents.OnUploadedUrls -> {
+
+            is CreatePostEvents.OnUploadedPostImages -> {
                 _state.value = _state.value.copy(
-                    uploadedUrls = commentActivityEvents.uploadedUrls
+                    uploadedPostImage = commentActivityEvents.postImages
                 )
             }
+
             is CreatePostEvents.OneTime.CreatePostUserContent -> {
                 viewModelScope.launch {
                     val content = _state.value.ideaMessage
-                    val uploadedUrl = _state.value.uploadedUrls
-                    val post = CreatePostRequest(content,uploadedUrl)
+                    val uploadedUrl = _state.value.uploadedPostImage
+                    val post = CreatePostRequest(content, uploadedUrl)
                     val result = createPostUseCase(post)
                     when (result) {
                         is CreatePostResult.Success -> {
-                            sendOneTimeEvent(CreatePostEvents.OneTime.CreatePostUserContentSuccess(result.message))
+                            sendOneTimeEvent(
+                                CreatePostEvents.OneTime.CreatePostUserContentSuccess(
+                                    result.message
+                                )
+                            )
                         }
 
                         is CreatePostResult.Error -> {
-                            sendOneTimeEvent(CreatePostEvents.OneTime.CreatePostUserContentError(result.error))
+                            sendOneTimeEvent(
+                                CreatePostEvents.OneTime.CreatePostUserContentError(
+                                    result.error
+                                )
+                            )
                         }
+
                         else -> {}
                     }
-
 
 
                 }
 
             }
+
             is CreatePostEvents.OneTime.GalleryImagePicker -> {
                 sendOneTimeEvent(CreatePostEvents.OneTime.GalleryImagePicker)
             }

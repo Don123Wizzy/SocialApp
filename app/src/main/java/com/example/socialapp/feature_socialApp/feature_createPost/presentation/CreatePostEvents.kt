@@ -1,11 +1,12 @@
 package com.example.socialapp.feature_socialApp.feature_createPost.presentation
 
 import android.net.Uri
+import com.example.socialapp.data.PostImage
 
 sealed class CreatePostEvents {
     data class ShareIdea(val message : String): CreatePostEvents()
     data class OnImageSelected (val uris : List<Uri>) : CreatePostEvents()
-    data class OnUploadedUrls (val uploadedUrls : List<String>) : CreatePostEvents()
+    data class OnUploadedPostImages (val postImages : List<PostImage>) : CreatePostEvents()
 
     sealed class OneTime : CreatePostEvents() {
         object CloseCommentCreate : OneTime()

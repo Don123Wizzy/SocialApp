@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.socialapp.databinding.ItemPostImageBinding
 import com.example.socialapp.feature_socialApp.feature_imageEditActivity.presentation.model.EditableImage
 
-class UserSelectedImageAdapter() :
+class UserSelectedImageAdapter :
     ListAdapter<EditableImage, UserSelectedImageAdapter.ItemViewHolder>(diffCallback) {
 
     inner class ItemViewHolder(val binding: ItemPostImageBinding) :

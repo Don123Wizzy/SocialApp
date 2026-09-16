@@ -1,6 +1,5 @@
 package com.example.socialapp.feature_socialApp.feature_imageEditActivity.presentation
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.socialapp.feature_socialApp.feature_imageEditActivity.domain.use_case.UploadImagesUseCase
@@ -118,10 +117,6 @@ class ImageEditActivityViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(
                     editableImages = uriListToEditableImageList
                 )
-                Log.d(
-                    "ImageEdit",
-                    "ViewModel received = ${imageEditActivityEvents.receivedUris.size}"
-                )
 
             }
             is ImageEditActivityEvents.OneTime.Next -> {
@@ -131,9 +126,10 @@ class ImageEditActivityViewModel @Inject constructor(
                     val extractedUri = _uiState.value.editableImages.map{
                         it.uri
                     }
-                    val cloudinaryUrls = uploadImagesUseCase(extractedUri) // This is the place where request start,like the junction in viewModel was waiting for the result
+                    val resultInPostDataFormat = uploadImagesUseCase(extractedUri) // This is the place where request start,like the junction in viewModel was waiting for the result
+
                     _uiState.value = _uiState.value.copy(
-                        uploadedUrls = cloudinaryUrls
+                        uploadedPostDataFormat = resultInPostDataFormat
                     )
                     sendOneTimeEvents(ImageEditActivityEvents.OneTime.Next)
 

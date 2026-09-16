@@ -1,11 +1,13 @@
 package com.example.socialapp.feature_socialApp.feature_homeFragment.data.repository
 
+import android.util.Log
 import com.example.socialapp.data.Post
 import com.example.socialapp.feature_socialApp.config.FireStoreCollections
 import com.example.socialapp.feature_socialApp.config.FireStorePostFields
 import com.example.socialapp.feature_socialApp.config.FireStoreSubCollections
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.repository.HomeFeedRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -15,35 +17,74 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
+
+private const val PAGE_SIZE = 10
+
 class HomeFeedRepositoryImpl @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth
 ) : HomeFeedRepository {
-    // My function does not have a return type because
-    // a senior Android developer would typically keep Firestore listeners inside the Repository,
-    // convert them into a Flow<List<Post>>, and let the ViewModel collect that flow.
-    // below is just one of the write operations
+    private var lastDocument: DocumentSnapshot? = null
+    private var hasMorePosts = true
 
 
-    //read
-    override fun getPost(): Flow<List<Post>> {
+    //read using pagination
+    override suspend fun getPost(): List<Post> {
+
+        if (!hasMorePosts) {
+            return emptyList()
+        }
+
+        // Initiate a query
+        var query = firestore.collection(FireStoreCollections.POSTS)
+            .orderBy(
+                FireStorePostFields.TIME_STAMP,
+                Query.Direction.DESCENDING
+            )
 
 
-        return firestore.collection(FireStoreCollections.POSTS)
-            .orderBy(FireStorePostFields.TIME_STAMP, Query.Direction.DESCENDING)
-            .snapshots() // This is the listener that listens to changes in the post query
-            .map { querySnapShot -> // A QuerySnapshot is the current result of the query emitted by the listener.
+        val cursor = lastDocument
 
-                querySnapShot.documents.map { document -> // documents give all the documents in one firestore uery while document is directed to one document at a time in the firestore uery
-                    val post = document.toObject(Post::class.java)!!.apply {
-                        documentId = document.id
-                    }
 
-                    post
+        // Is there a last document
+        // The last document decide whether to start from page 1 or page 2+
+        if (cursor != null) {
+            query = query.startAfter(cursor)
+        }
 
-                }
+        // whichever the case fetch document and onvert to post object
+        val querySnapshot = query.limit(PAGE_SIZE.toLong()).get().await()
+        val documents = querySnapshot.documents
+
+
+        if (documents.size < PAGE_SIZE) {
+            hasMorePosts = false
+        }
+
+        val listPost = documents.map { documentSnapshot ->
+            documentSnapshot.toObject(Post::class.java)!!.apply {
+                documentId = documentSnapshot.id
             }
+
+        }
+
+        if (documents.isNotEmpty()) {
+            lastDocument = documents.last()
+        }
+
+        return listPost
     }
+
+    // This function resets the pagination state.
+    // The last document is cleared and pagination can start
+    // again from the beginning of the feed.
+
+    override fun resetPagination() {
+        lastDocument = null
+        hasMorePosts = true
+
+    }
+
     //This is query fireStore for document list when a change(editing, deleting) in the list occurs
     // we get the current document list when the change happened
     // we converts each documents in the list to Post objet and also obtained their document.Id
@@ -58,31 +99,34 @@ class HomeFeedRepositoryImpl @Inject constructor(
 
 
     // write
-    override suspend fun likePost(post: Post) {
-        if (post.liked) {
-            firestore.collection(FireStoreCollections.POSTS)
-                .document(post.documentId)
-                .update(
-                    mapOf(
-                        FireStorePostFields.LIKE_COUNT to FieldValue.increment(-1),
-                        FireStorePostFields.IS_LIKED to false
-                    )
-                ).await()
+    override suspend fun likePost(post: Post): Result<Unit> {
+        return try {
+            if (post.liked) {
+                firestore.collection(FireStoreCollections.POSTS)
+                    .document(post.documentId)
+                    .update(
+                        mapOf(
+                            FireStorePostFields.LIKE_COUNT to FieldValue.increment(-1),
+                            FireStorePostFields.IS_LIKED to false
+                        )
+                    ).await()
 
+            } else {
+                firestore.collection(FireStoreCollections.POSTS)
+                    .document(post.documentId)
+                    .update(
+                        mapOf(
+                            FireStorePostFields.LIKE_COUNT to FieldValue.increment(1),
+                            FireStorePostFields.IS_LIKED to true
+                        )
+                    ).await()
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
 
-        } else {
-            firestore.collection(FireStoreCollections.POSTS)
-                .document(post.documentId)
-                .update(
-                    mapOf(
-                        FireStorePostFields.LIKE_COUNT to FieldValue.increment(1),
-                        FireStorePostFields.IS_LIKED to true
-                    )
-                ).await()
-
+            return Result.failure(e)
 
         }
-
     }
 
     override suspend fun deletePost(post: Post) {

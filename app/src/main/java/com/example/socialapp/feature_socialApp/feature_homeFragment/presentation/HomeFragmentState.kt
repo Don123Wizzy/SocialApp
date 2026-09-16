@@ -4,5 +4,9 @@ import com.example.socialapp.data.Post
 
 data class HomeFragmentState(
     val posts : List<Post> = emptyList(),
-    val followButtonState: FollowButtonState = FollowButtonState.Initial
+    val isInitialLoading: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    val hasMorePosts : Boolean = true,
+    val followButtonState: FollowButtonState = FollowButtonState.Initial,
+    val likeButtonState: LikeButtonState = LikeButtonState.Idle
 )

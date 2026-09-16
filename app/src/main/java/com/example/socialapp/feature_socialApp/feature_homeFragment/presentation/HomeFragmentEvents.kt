@@ -18,8 +18,9 @@ sealed class HomeFragmentEvents {
     data class EditButton(val post : Post) : HomeFragmentEvents()
     data class GetPosts(val post : Post) : HomeFragmentEvents()
 
-
-
+    sealed class OneTimeEvents : HomeFragmentEvents(){
+        data class LikeError(val errorMessage : String) : OneTimeEvents()
+    }
 
 
 

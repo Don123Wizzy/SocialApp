@@ -2,16 +2,15 @@ package com.example.socialapp.feature_socialApp.feature_homeFragment.presentatio
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
-import androidx.compose.ui.res.dimensionResource
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -38,6 +37,8 @@ class HomeFragmentScreen : Fragment() {
 
     private lateinit var homeFragmentAdapter: HomeFragmentAdapter
     private var isBottomNavVisible = true
+
+    private lateinit var layoutManager : LinearLayoutManager
 
 
     override fun onCreateView(
@@ -79,20 +80,24 @@ class HomeFragmentScreen : Fragment() {
             onFollowClick = { post ->
                 if (post.isFollowing) {
                     viewModel.onEvents(HomeFragmentEvents.UnFollowButton(post.userId!!))
-                } else{
+                } else {
                     viewModel.onEvents(HomeFragmentEvents.FollowButton(post.userId!!))
                 }
 
             }
         )
 
-        binding.rvRecyclerView.layoutManager = LinearLayoutManager(requireActivity())
+        layoutManager = LinearLayoutManager(requireContext())
+
+        binding.rvRecyclerView.layoutManager = layoutManager
         binding.rvRecyclerView.adapter = homeFragmentAdapter
         // Home feed adapter spacing initialization
-        val decoration = ColouredSpace(space = resources.getDimensionPixelSize(R.dimen.recycler_spacing))
+        val decoration =
+            ColouredSpace(space = resources.getDimensionPixelSize(R.dimen.recycler_spacing))
         binding.rvRecyclerView.addItemDecoration(decoration)
 
         setupBottomNavScrollListener()
+        setUpNextPaginationPageListener()
 
         binding.btnFAB.setOnClickListener {
             viewModel.onEvents(HomeFragmentEvents.FloatingActionButton)
@@ -115,11 +120,15 @@ class HomeFragmentScreen : Fragment() {
                                 // bundleOf() and Bundle is analogous to mutableListOf() and MutableList(My example😂)
                                 // bundleOf() and mutableListOf() are factory function that is used to create and returns an objet
                                 commentBottomSheetScreen.arguments =
-                                    bundleOf( NavigationArgs.DOCUMENT_ID to homeFragmentEvents.post.documentId)
+                                    bundleOf(NavigationArgs.DOCUMENT_ID to homeFragmentEvents.post.documentId)
                                 commentBottomSheetScreen.show(
                                     parentFragmentManager,
                                     "CommentBottomSheet"
                                 )
+                            }
+                            is HomeFragmentEvents.OneTimeEvents.LikeError -> {
+                                Toast.makeText(requireContext(),homeFragmentEvents.errorMessage,
+                                    Toast.LENGTH_SHORT).show()
                             }
 
                             else -> {}
@@ -129,16 +138,27 @@ class HomeFragmentScreen : Fragment() {
                 }
                 launch {
                     viewModel.uiState.collect { homeFragmentState ->
+                        if (homeFragmentState.isInitialLoading) {
+                            binding.progressBarInitial.visibility = View.VISIBLE
+                            binding.rvRecyclerView.visibility = View.GONE
+                            binding.btnFAB.visibility = View.GONE
+                            binding.progressBarPagination.visibility = View.GONE
+                        } else {
+                            binding.progressBarInitial.visibility = View.GONE
+                            binding.rvRecyclerView.visibility = View.VISIBLE
+                            binding.btnFAB.visibility = View.VISIBLE
+                            homeFragmentAdapter.submitList(homeFragmentState.posts)
+                        }
 
+                        binding.progressBarPagination.isVisible = homeFragmentState.isLoadingMore
 
-
-                        homeFragmentAdapter.submitList(homeFragmentState.posts)
 
                         // I exposed the followButtonState to the HomeFragment adapter lass
                         //understand the fragment screen could not display it as it contains only a recycler view
                         // The adapter is what displays the view
                         // so i have to expose the state to the adapter lass
                         homeFragmentAdapter.followButtonState = homeFragmentState.followButtonState
+                        homeFragmentAdapter.likeButtonState = homeFragmentState.likeButtonState
 
                     }
                 }
@@ -203,6 +223,33 @@ class HomeFragmentScreen : Fragment() {
                         controller.showBottomNav()
                         isBottomNavVisible = true
                     }
+
+                }
+            }
+        )
+    }
+
+    private fun setUpNextPaginationPageListener (){
+        binding.rvRecyclerView.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    super.onScrolled(recyclerView, dx, dy)
+
+                    val lastVisibleItemPosition = layoutManager.findLastVisibleItemPosition()
+                    val totalItemCount = layoutManager.itemCount
+
+                    val isNearBottom =
+                        lastVisibleItemPosition >= totalItemCount - 2
+
+                    //By default, or when the user enters the app
+                    // isLoadingMore is set false
+                    // !viewModel.uiState.value.isLoadingMore is true
+
+                    if (isNearBottom && !viewModel.uiState.value.isLoadingMore
+                        && viewModel.uiState.value.hasMorePosts){
+                        viewModel.getNextPaginatedPosts()
+                    }
+
                 }
             }
         )

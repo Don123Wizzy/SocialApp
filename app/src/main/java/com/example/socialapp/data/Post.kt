@@ -11,9 +11,9 @@ data class Post(
     val timestamp: Long = 0L,
     val isExpanded: Boolean = false,
     val isFollowing : Boolean = false,
-    val imagePostList : List<String>? = null,
+    val imagePostList : List<PostImage> = emptyList(),
     val likeCount: Int = 0,
     val liked : Boolean = false,
-    var commentCount : Int = 0
+    val commentCount : Int = 0
 )
 

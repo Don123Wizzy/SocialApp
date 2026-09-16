@@ -7,7 +7,7 @@ import javax.inject.Inject
 class LikePostUseCase @Inject constructor(
     private val homeFeedRepository: HomeFeedRepository
 ) {
-    suspend operator fun invoke (post : Post){
-        homeFeedRepository.likePost(post)
+    suspend operator fun invoke (post : Post) : Result<Unit> {
+        return homeFeedRepository.likePost(post)
     }
 }

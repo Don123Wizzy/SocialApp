@@ -110,7 +110,6 @@ class ImageEditActivityScreen : AppCompatActivity() {
             viewModel.onEvents(ImageEditActivityEvents.OneTime.CloseActivity)
         }
         binding.btnNext.setOnClickListener {
-
             viewModel.onEvents(ImageEditActivityEvents.OneTime.Next)
         }
 
@@ -140,12 +139,12 @@ class ImageEditActivityScreen : AppCompatActivity() {
 
                             is ImageEditActivityEvents.OneTime.Next -> {
 
-                                viewModel.uiState.value.uploadedUrls.let {
+                                viewModel.uiState.value.uploadedPostDataFormat.let {
 
-                                    val uploadedArrayList = ArrayList(it)
+                                    val uploadedPostImageArrayList = ArrayList(it)
 
                                     val resultIntent = Intent().apply {
-                                        putStringArrayListExtra("uploaded_urls", uploadedArrayList)
+                                        putExtra("uploaded_postImage", uploadedPostImageArrayList)
                                     }
                                     setResult(RESULT_OK, resultIntent)
                                     finish()
@@ -163,7 +162,7 @@ class ImageEditActivityScreen : AppCompatActivity() {
                 launch {
                     viewModel.uiState.collect { state ->
                         adapter.submitList(state.editableImages)
-                        Log.d("ImageEdit", "submitList size = ${state.editableImages.size}")
+
 
                     }
 

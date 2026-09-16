@@ -4,8 +4,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface HomeFeedRepository {
 
-    fun getPost() : Flow<List<Post>>
-    suspend fun likePost (post : Post)
+    suspend fun getPost() : List<Post>
+    fun resetPagination ()
+    suspend fun likePost (post : Post) : Result<Unit>
     suspend fun deletePost(post: Post)
     suspend fun editPost(post: Post)
 

@@ -9,7 +9,7 @@ import javax.inject.Inject
 class GetPostsUseCase @Inject constructor(
     private val homeFeedRepository: HomeFeedRepository
 ) {
-    operator fun invoke(): Flow<List<Post>> {
+    suspend operator fun invoke(): List<Post> {
         return homeFeedRepository.getPost()
     }
 }
