@@ -2,6 +2,7 @@ package com.example.socialapp.feature_socialApp.feature_homeFragment.presentatio
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -25,6 +26,8 @@ import com.example.socialapp.databinding.FragmentHomeBinding
 import com.example.socialapp.feature_socialApp.config.NavigationArgs
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.presentation.CommentBottomSheetScreen
 import com.example.socialapp.feature_socialApp.feature_createPost.presentation.CreatePostScreen
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkError
+import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LoadPostFromLinkCallState
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -39,6 +42,7 @@ class HomeFragmentScreen : Fragment() {
     private var isBottomNavVisible = true
 
     private lateinit var layoutManager : LinearLayoutManager
+    private lateinit var postIdToScroll : String
 
 
     override fun onCreateView(
@@ -53,6 +57,24 @@ class HomeFragmentScreen : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         (requireActivity() as AppCompatActivity).supportActionBar?.hide()
+
+
+        val postIdFromLinkCall = arguments?.getString("postId")
+
+        if (postIdFromLinkCall != null) {
+
+            if (viewModel.uiState.value.posts.any { it.documentId == postIdFromLinkCall }) {
+
+                viewModel.onEvents(
+                    HomeFragmentEvents.GetPostFromLinkCall(postIdFromLinkCall)
+                )
+
+            } else {
+                viewModel.checkAndGetPostFromLinkCallFromNextPaginatedState(
+                    postIdFromLinkCall
+                )
+            }
+        }
 
         homeFragmentAdapter = HomeFragmentAdapter(
             onLikeClick = { post ->
@@ -70,8 +92,8 @@ class HomeFragmentScreen : Fragment() {
             onMoreClick = { post, anchorView ->
                 showPopUpMenu(post, anchorView)
             },
-            onShareClick = {
-                viewModel.onEvents(HomeFragmentEvents.ShareButton(it.userId))
+            onShareClick = { post ->
+                sharePost(post)
             },
             onReadMoreClick = {
                 viewModel.onEvents(HomeFragmentEvents.ReadMoreReadLess(it.userId))
@@ -152,6 +174,75 @@ class HomeFragmentScreen : Fragment() {
 
                         binding.progressBarPagination.isVisible = homeFragmentState.isLoadingMore
 
+                        val result = homeFragmentState.loadPostFromLinkCallState
+                        when(result){
+                            LoadPostFromLinkCallState.Initial ->{}
+                            LoadPostFromLinkCallState.IsLoading -> {
+                                binding.rvRecyclerView.visibility = View.GONE
+                                binding.btnFAB.visibility = View.GONE
+                                binding.progressBarPagination.visibility = View.GONE
+                                binding.progressBarInitial.visibility = View.VISIBLE
+                                binding.layoutPostUnavailable.visibility = View.GONE
+                                binding.layoutLoadError.visibility = View.GONE
+                                binding.layoutUnknownError.visibility = View.GONE
+
+                            }
+                            is LoadPostFromLinkCallState.Success -> {
+                                binding.rvRecyclerView.visibility = View.VISIBLE
+                                binding.btnFAB.visibility = View.GONE
+                                binding.progressBarPagination.visibility = View.GONE
+                                binding.progressBarInitial.visibility = View.GONE
+                                binding.layoutPostUnavailable.visibility = View.GONE
+                                binding.layoutLoadError.visibility = View.GONE
+                                binding.layoutUnknownError.visibility = View.GONE
+
+                                postIdToScroll = result.postId
+
+
+                                homeFragmentAdapter.submitList(homeFragmentState.posts) {
+                                    val position = homeFragmentState.posts.indexOfFirst { it.documentId == postIdToScroll }
+
+                                    if (position != -1) {
+                                        binding.rvRecyclerView.scrollToPosition(position)
+                                    }
+                                }
+
+                            }
+                            is LoadPostFromLinkCallState.Error -> {
+                               when(result.error){
+                                   GetPostFromLinkError.PostNotAvailable -> {
+                                       binding.rvRecyclerView.visibility = View.GONE
+                                       binding.btnFAB.visibility = View.GONE
+                                       binding.progressBarPagination.visibility = View.GONE
+                                       binding.progressBarInitial.visibility = View.GONE
+                                       binding.layoutPostUnavailable.visibility = View.VISIBLE
+                                       binding.layoutLoadError.visibility = View.GONE
+
+                                   }
+                                   GetPostFromLinkError.NetworkIssue -> {
+                                       binding.rvRecyclerView.visibility = View.GONE
+                                       binding.btnFAB.visibility = View.GONE
+                                       binding.progressBarPagination.visibility = View.GONE
+                                       binding.progressBarInitial.visibility = View.GONE
+                                       binding.layoutPostUnavailable.visibility = View.GONE
+                                       binding.layoutLoadError.visibility = View.VISIBLE
+                                   }
+
+
+                                   GetPostFromLinkError.Unknown -> {
+                                       binding.rvRecyclerView.visibility = View.GONE
+                                       binding.btnFAB.visibility = View.GONE
+                                       binding.progressBarPagination.visibility = View.GONE
+                                       binding.progressBarInitial.visibility = View.GONE
+                                       binding.layoutPostUnavailable.visibility = View.GONE
+                                       binding.layoutLoadError.visibility = View.GONE
+                                       binding.layoutUnknownError.visibility = View.VISIBLE
+
+                                   }
+                               }
+                            }
+                        }
+
 
                         // I exposed the followButtonState to the HomeFragment adapter lass
                         //understand the fragment screen could not display it as it contains only a recycler view
@@ -205,6 +296,7 @@ class HomeFragmentScreen : Fragment() {
         binding.rvRecyclerView.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
 
+
                 override fun onScrolled(
                     recyclerView: RecyclerView,
                     dx: Int,
@@ -236,6 +328,8 @@ class HomeFragmentScreen : Fragment() {
                     super.onScrolled(recyclerView, dx, dy)
 
                     val lastVisibleItemPosition = layoutManager.findLastVisibleItemPosition()
+
+                    // how many items are in the list you gave to the adapter(adapter.submitList()) that is the itemCount
                     val totalItemCount = layoutManager.itemCount
 
                     val isNearBottom =
@@ -254,6 +348,16 @@ class HomeFragmentScreen : Fragment() {
             }
         )
     }
+
+    // Handling sharing post
+    private fun sharePost (post : Post){
+        val postId = post.documentId
+        val intent = Intent (Intent.ACTION_SEND) // i am telling android i want to make an ation
+        intent.type = "text/plain" // This is the type of data i am sending. (It is actually a URL)
+        intent.putExtra(Intent.EXTRA_TEXT,"https://don-wizzy-social-app.web.app/post/$postId") // attaching the data i want to send
+        startActivity(Intent.createChooser(intent, "Share post"))
+    }
+
 
 
     override fun onDestroyView() {

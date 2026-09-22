@@ -1,11 +1,15 @@
 package com.example.socialapp
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navOptions
 import com.example.socialapp.databinding.ActivityMainBinding
@@ -15,7 +19,21 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController {
     private lateinit var binding: ActivityMainBinding
+    private lateinit var navController: NavController
     private var bottomNavHeight = 0
+
+
+    //hek the myapp_nav  and see where i defined this activity has capable of receiving value
+    //i did that here
+    private fun handleDeepLink(intent: Intent) {
+
+        val postId = intent.data?.lastPathSegment ?: return
+        val bundle = Bundle().apply {
+            putString("postId", postId)
+        }
+        navController.navigate(R.id.HomeFragment, bundle)
+
+    }
 
 
     override fun hideBottomNav() {
@@ -39,11 +57,14 @@ class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController
         enableEdgeToEdge()
         supportActionBar?.hide()
         setContentView(binding.root)
+        Log.d("DEEP_LINK", "MainActivity onCreate: ${intent.data}")
+
 
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
 
-        val navController = navHostFragment.navController
+        navController = navHostFragment.navController
+        handleDeepLink(intent)
 
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
@@ -61,9 +82,6 @@ class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController
         binding.tabLayout.post {
             bottomNavHeight = binding.tabLayout.height
         }
-
-
-
         binding.tabLayout.setOnItemSelectedListener {
 
             when (it.itemId) {
@@ -99,7 +117,15 @@ class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController
                 binding.tabLayout.visibility = View.VISIBLE
             }
         }
-        true
+
+    }
+
+
+    // Called when an already-existing Activity receives a new App Link Intent
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        Log.d("DEEP_LINK", "MainActivity onNewIntent: ${intent.data}")
+        handleDeepLink(intent)
     }
 
 }

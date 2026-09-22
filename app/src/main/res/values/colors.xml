@@ -23,4 +23,12 @@
     <color name="interactive_button">#FF000000</color>
     <color name="divider_line_color">#1F000000</color>
 
+
+    <!--PostId from Link call not available -->
+    <color name="unavailable_circle_bg">#1AFFFFFF</color>
+    <color name="unavailable_icon">#9AA0A6</color>
+    <color name="unavailable_title">#FFFFFF</color>
+    <color name="unavailable_message">#9AA0A6</color>
+    <color name="unavailable_button_text">#000000</color>
+
 </resources>

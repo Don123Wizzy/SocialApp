@@ -11,12 +11,13 @@ sealed class HomeFragmentEvents {
 
     data class UnFollowButton(val targetUserId: String)  : HomeFragmentEvents()
     data class ReadMoreReadLess(val userId : String?) : HomeFragmentEvents()
-    data class ShareButton(val userId : String?) : HomeFragmentEvents()
     data class OpenCommentBottomSheet(val post : Post) : HomeFragmentEvents()
     data class ThreeVerticalButton(val post : Post) : HomeFragmentEvents()
     data class DeleteButton(val post : Post): HomeFragmentEvents()
     data class EditButton(val post : Post) : HomeFragmentEvents()
     data class GetPosts(val post : Post) : HomeFragmentEvents()
+
+    data class GetPostFromLinkCall (val postId : String) : HomeFragmentEvents()
 
     sealed class OneTimeEvents : HomeFragmentEvents(){
         data class LikeError(val errorMessage : String) : OneTimeEvents()

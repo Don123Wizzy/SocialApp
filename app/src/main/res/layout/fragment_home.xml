@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+
     android:id="@+id/HomeFragment"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -41,5 +44,248 @@
         android:backgroundTint="@color/bg_main"
         android:contentDescription="Add new post"
         android:src="@drawable/ic_plus" />
+
+
+    <!-- Post unavailable state(post Not available) -->
+    <LinearLayout
+        android:id="@+id/layoutPostUnavailable"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:paddingBottom="60dp"
+        android:visibility="gone">
+
+        <!-- Icon in soft circle -->
+        <FrameLayout
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="@drawable/bg_unavailable_icon_circle">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:contentDescription="Post unavailable"
+                android:src="@drawable/ic_post_unavailable"
+                app:tint="@color/unavailable_icon" />
+        </FrameLayout>
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/tvUnavailableTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Post unavailable"
+            android:textColor="@color/unavailable_title"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <!-- Message -->
+        <TextView
+            android:id="@+id/tvUnavailableMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="This post may have been deleted\nor is no longer available."
+            android:textColor="@color/unavailable_message"
+            android:textSize="14sp" />
+
+        <!-- Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGoHome"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginTop="32dp"
+            android:paddingStart="32dp"
+            android:paddingEnd="32dp"
+            android:text="Go to Home"
+            android:textAllCaps="false"
+            android:textColor="@color/unavailable_button_text"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/bg_main"
+            app:cornerRadius="26dp" />
+
+    </LinearLayout>
+
+
+
+
+    <!-- Couldn't load post state(Network issue) -->
+    <LinearLayout
+        android:id="@+id/layoutLoadError"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:paddingBottom="60dp"
+        android:visibility="gone">
+
+        <!-- Icon in soft circle -->
+        <FrameLayout
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="@drawable/bg_unavailable_icon_circle">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:contentDescription="No connection"
+                android:src="@drawable/ic_no_connection"
+                app:tint="@color/unavailable_icon" />
+        </FrameLayout>
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/tvErrorTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Couldn't load post"
+            android:textColor="@color/unavailable_title"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <!-- Message -->
+        <TextView
+            android:id="@+id/tvErrorMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="Check your internet connection\nand try again."
+            android:textColor="@color/unavailable_message"
+            android:textSize="14sp" />
+
+        <!-- Primary button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTryAgain"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginTop="32dp"
+            android:paddingStart="40dp"
+            android:paddingEnd="40dp"
+            android:text="Try again"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/bg_main"
+            app:cornerRadius="26dp" />
+
+        <!-- Secondary button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnErrorGoHome"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:paddingStart="32dp"
+            android:paddingEnd="32dp"
+            android:text="Go to Home"
+            android:textAllCaps="false"
+            android:textColor="@color/unavailable_message"
+            android:textSize="15sp"
+            app:cornerRadius="24dp" />
+
+    </LinearLayout>
+
+
+
+
+    <!-- Unknown error state -->
+    <LinearLayout
+        android:id="@+id/layoutUnknownError"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:paddingBottom="60dp"
+        android:visibility="gone">
+
+        <!-- Icon in soft circle -->
+        <FrameLayout
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="@drawable/bg_unavailable_icon_circle">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:contentDescription="Something went wrong"
+                android:src="@drawable/ic_unknown_error"
+                app:tint="@color/unavailable_icon" />
+        </FrameLayout>
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/tvUnknownTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Something went wrong"
+            android:textColor="@color/unavailable_title"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <!-- Message -->
+        <TextView
+            android:id="@+id/tvUnknownMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="We couldn't load this post right now.\nPlease try again in a moment."
+            android:textColor="@color/unavailable_message"
+            android:textSize="14sp" />
+
+        <!-- Primary button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUnknownTryAgain"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginTop="32dp"
+            android:paddingStart="40dp"
+            android:paddingEnd="40dp"
+            android:text="Try again"
+            android:textAllCaps="false"
+            android:textColor="@color/unavailable_button_text"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/bg_main"
+            app:cornerRadius="26dp" />
+
+        <!-- Secondary button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUnknownGoHome"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:paddingStart="32dp"
+            android:paddingEnd="32dp"
+            android:text="Go to Home"
+            android:textAllCaps="false"
+            android:textColor="@color/unavailable_message"
+            android:textSize="15sp"
+            app:cornerRadius="24dp" />
+
+    </LinearLayout>
 
 </FrameLayout>

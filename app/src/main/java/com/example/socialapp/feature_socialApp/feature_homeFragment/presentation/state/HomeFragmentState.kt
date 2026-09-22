@@ -1,4 +1,4 @@
-package com.example.socialapp.feature_socialApp.feature_homeFragment.presentation
+package com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state
 
 import com.example.socialapp.data.Post
 
@@ -8,5 +8,6 @@ data class HomeFragmentState(
     val isLoadingMore: Boolean = false,
     val hasMorePosts : Boolean = true,
     val followButtonState: FollowButtonState = FollowButtonState.Initial,
-    val likeButtonState: LikeButtonState = LikeButtonState.Idle
+    val likeButtonState: LikeButtonState = LikeButtonState.Idle,
+    val loadPostFromLinkCallState: LoadPostFromLinkCallState = LoadPostFromLinkCallState.Initial
 )

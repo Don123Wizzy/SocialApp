@@ -4,7 +4,6 @@ package com.example.socialapp.adapters
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,8 +14,8 @@ import com.bumptech.glide.Glide
 import com.example.socialapp.R
 import com.example.socialapp.data.Post
 import com.example.socialapp.databinding.HomeFragmentFeedBinding
-import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.FollowButtonState
-import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.LikeButtonState
+import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.FollowButtonState
+import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LikeButtonState
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.PostImageAdapter
 import java.text.SimpleDateFormat
 import java.util.Date

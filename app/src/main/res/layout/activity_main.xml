@@ -6,6 +6,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/white">
 
+    <!--android:name="androidx.navigation.fragment.NavHostFragment". That attribute tells the system: "when this container is inflated, automatically create and place a NavHostFragment inside it, using the ID fragmentContainerView -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainerView"
         android:name="androidx.navigation.fragment.NavHostFragment"

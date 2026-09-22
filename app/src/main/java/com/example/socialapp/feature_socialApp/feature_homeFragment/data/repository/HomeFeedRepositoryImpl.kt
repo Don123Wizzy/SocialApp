@@ -5,11 +5,14 @@ import com.example.socialapp.data.Post
 import com.example.socialapp.feature_socialApp.config.FireStoreCollections
 import com.example.socialapp.feature_socialApp.config.FireStorePostFields
 import com.example.socialapp.feature_socialApp.config.FireStoreSubCollections
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkError
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkException
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.repository.HomeFeedRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +30,23 @@ class HomeFeedRepositoryImpl @Inject constructor(
     private var lastDocument: DocumentSnapshot? = null
     private var hasMorePosts = true
 
+    override suspend fun getPostFromLink(postId: String) {
+        try {
+            val snapShot = firestore.collection(FireStoreCollections.POSTS).document(postId).get().await()
+
+            if (!snapShot.exists()){
+                throw GetPostFromLinkException(GetPostFromLinkError.PostNotAvailable)
+            }
+        } catch (e : FirebaseFirestoreException){
+            val error = when (e.code){
+                FirebaseFirestoreException.Code.UNAVAILABLE,
+                FirebaseFirestoreException.Code.DEADLINE_EXCEEDED ->
+                    GetPostFromLinkError.NetworkIssue
+                else ->  GetPostFromLinkError.Unknown
+            }
+            throw GetPostFromLinkException(error)
+        }
+    }
 
     //read using pagination
     override suspend fun getPost(): List<Post> {

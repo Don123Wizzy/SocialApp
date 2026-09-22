@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.socialapp",
+      "sha256_cert_fingerprints": [
+        "00:B4:E2:D8:25:CC:BE:D0:B6:84:69:C2:36:33:4C:CD:24:54:BB:9F:D1:A7:3B:87:6D:12:3D:E8:D7:7B:A5:BA"
+      ]
+    }
+  }
+]

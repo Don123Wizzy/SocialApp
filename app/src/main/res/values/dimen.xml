@@ -18,6 +18,11 @@
     <dimen name="drag_handle_width">36dp</dimen>
     <dimen name="drag_handle_height">4dp</dimen>
 
+    <!-- Home feed -->
+    <dimen name="avatar_size">56dp</dimen>
+    <dimen name="min_touch_target">48dp</dimen>
+    <dimen name="icon_padding">12dp</dimen>
+
 
 
 </resources>

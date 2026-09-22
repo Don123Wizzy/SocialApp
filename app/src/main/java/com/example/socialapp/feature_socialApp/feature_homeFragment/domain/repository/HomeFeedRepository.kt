@@ -16,4 +16,7 @@ interface HomeFeedRepository {
 
     fun getFollowingUserIds(): Flow<Set<String>>
 
+    suspend fun getPostFromLink (postId : String)
+
+
 }

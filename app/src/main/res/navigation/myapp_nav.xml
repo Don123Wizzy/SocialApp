@@ -9,8 +9,14 @@
         android:id="@+id/HomeFragment"
         android:name="com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.HomeFragmentScreen"
         android:label="HomeFragment"
-        tool:layout="@layout/fragment_home"
-        />
+        tool:layout="@layout/fragment_home">
+      <!--This argument definition allows home fragment to receive a value of type string through it navigation component -->
+        <argument
+            android:name="postId"
+            app:argType="string"
+            app:nullable="true" />
+
+    </fragment>
 
     <action
         android:id="@+id/HomeFragment_to_ContactFragment"
