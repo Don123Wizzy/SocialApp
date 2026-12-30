@@ -87,7 +87,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipFree"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -95,21 +95,21 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipSquare"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="1:1" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipPortrait"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="4:5" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipWide"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="16:9" />

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="?attr/colorSurface">
 
     <!-- OTHER USER PROFILE CONTENT -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -33,7 +33,7 @@
             android:layout_marginTop="20dp"
             android:layout_marginEnd="24dp"
             android:text=""
-            android:textColor="@color/signUpColor"
+            android:textColor="?attr/colorPrimary"
             android:textSize="24sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
@@ -49,7 +49,7 @@
             android:layout_marginTop="4dp"
             android:layout_marginEnd="24dp"
             android:text=""
-            android:textColor="@android:color/darker_gray"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -65,7 +65,7 @@
             android:layout_marginEnd="24dp"
             android:lineSpacingExtra="3dp"
             android:text=""
-            android:textColor="@android:color/darker_gray"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -79,7 +79,7 @@
             android:layout_marginStart="24dp"
             android:layout_marginTop="20dp"
             android:text="@string/Followers"
-            android:textColor="@color/signUpColor"
+            android:textColor="?attr/colorPrimary"
             android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
@@ -92,7 +92,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="0"
-            android:textColor="@color/signUpColor"
+            android:textColor="?attr/colorPrimary"
             android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/tvFollowers"
@@ -146,7 +146,8 @@
             app:layout_constraintBottom_toBottomOf="@id/followButtonContainer"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/followButtonContainer"
-            app:layout_constraintTop_toTopOf="@id/followButtonContainer" />
+            app:layout_constraintTop_toTopOf="@id/followButtonContainer"
+            style="@style/Widget.Material3.Button.TonalButton"/>
 
         <!-- Profile tabs -->
         <com.google.android.material.tabs.TabLayout
@@ -192,7 +193,7 @@
         android:id="@+id/errorLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@android:color/white"
+        android:background="?attr/colorSurface"
         android:visibility="gone">
 
         <TextView
@@ -202,7 +203,7 @@
             android:layout_marginHorizontal="32dp"
             android:gravity="center"
             android:text="Couldn't load profile.\nPlease check your internet connection and try again."
-            android:textColor="@android:color/darker_gray"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="16sp"
             app:layout_constraintBottom_toTopOf="@id/btnRetry"
             app:layout_constraintEnd_toEndOf="parent"

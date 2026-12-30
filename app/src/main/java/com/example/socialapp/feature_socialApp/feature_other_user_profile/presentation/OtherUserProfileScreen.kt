@@ -68,6 +68,11 @@ class OtherUserProfileScreen : AppCompatActivity() {
         viewModel.getOtherUserMetaData(otherUserId)
         viewModel.determineMessageButtonState(otherUserId)
 
+        binding.btnRetry.setOnClickListener {
+            viewModel.getOtherUserMetaData(otherUserId)
+            viewModel.determineMessageButtonState(otherUserId)
+        }
+
         otherUserProfilePagerAdapter = OtherUserProfilePagerAdapter(this, otherUserId = otherUserId)
 
         binding.otherUserProfileViewPager.apply {

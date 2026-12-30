@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="md_primary">#1A6DA0</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#CCE5FF</color>
+    <color name="md_on_primary_container">#001D31</color>
+
+    <color name="md_secondary">#50606F</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#D4E4F6</color>
+    <color name="md_on_secondary_container">#0D1D2A</color>
+
+    <color name="md_tertiary">#66587B</color>
+    <color name="md_on_tertiary">#FFFFFF</color>
+    <color name="md_tertiary_container">#ECDCFF</color>
+    <color name="md_on_tertiary_container">#211634</color>
+
+    <color name="md_error">#BA1A1A</color>
+    <color name="md_on_error">#FFFFFF</color>
+    <color name="md_error_container">#FFDAD6</color>
+    <color name="md_on_error_container">#410002</color>
+
+    <!-- White, so it matches screens that still have a hardcoded white background -->
+    <color name="md_surface">#FFFFFF</color>
+    <color name="md_on_surface">#181C20</color>
+    <color name="md_surface_variant">#DEE3EB</color>
+    <color name="md_on_surface_variant">#42474E</color>
+    <color name="md_outline">#72787E</color>
+    <color name="md_outline_variant">#C2C7CF</color>
+
+    <!-- Cards, dialogs, bottom navigation -->
+    <color name="md_surface_container_lowest">#FFFFFF</color>
+    <color name="md_surface_container_low">#F5F7FA</color>
+    <color name="md_surface_container">#EFF2F6</color>
+    <color name="md_surface_container_high">#E9EDF1</color>
+    <color name="md_surface_container_highest">#E3E7EC</color>
+</resources>

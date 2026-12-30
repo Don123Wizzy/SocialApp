@@ -1,54 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- ═════════ App theme (light and dark colors come from md_colors.xml) ═════════ -->
+    <style name="Theme.SocialApp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/md_primary</item>
+        <item name="colorOnPrimary">@color/md_on_primary</item>
+        <item name="colorPrimaryContainer">@color/md_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/md_on_primary_container</item>
 
-    <style name="Theme.SocialApp" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <item name="colorPrimary">@color/allButtonCustomize</item>
+        <item name="colorSecondary">@color/md_secondary</item>
+        <item name="colorOnSecondary">@color/md_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/md_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/md_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/md_tertiary</item>
+        <item name="colorOnTertiary">@color/md_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/md_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/md_on_tertiary_container</item>
+
+        <item name="colorError">@color/md_error</item>
+        <item name="colorOnError">@color/md_on_error</item>
+        <item name="colorErrorContainer">@color/md_error_container</item>
+        <item name="colorOnErrorContainer">@color/md_on_error_container</item>
+
+        <item name="android:colorBackground">@color/md_surface</item>
+        <item name="colorOnBackground">@color/md_on_surface</item>
+        <item name="colorSurface">@color/md_surface</item>
+        <item name="colorOnSurface">@color/md_on_surface</item>
+        <item name="colorSurfaceVariant">@color/md_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/md_on_surface_variant</item>
+        <item name="colorOutline">@color/md_outline</item>
+        <item name="colorOutlineVariant">@color/md_outline_variant</item>
+
+        <item name="colorSurfaceContainerLowest">@color/md_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/md_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/md_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/md_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/md_surface_container_highest</item>
     </style>
 
+    <!-- ═════════ Splash screen ═════════ -->
     <style name="Theme.SocialApp.Launcher" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/white</item>
+        <item name="windowSplashScreenBackground">@color/md_surface</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.SocialApp</item>
     </style>
 
+    <!-- ═════════ Bottom sheets ═════════ -->
+    <style name="LinkedInBottomSheetTheme" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/LinkedInBottomSheetStyle</item>
+    </style>
+
+    <style name="LinkedInBottomSheetStyle" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.BottomSheet.RoundedLarge</item>
+        <item name="backgroundTint">?attr/colorSurface</item>
+    </style>
+
+    <!-- Rounded at the top, square at the bottom -->
+    <style name="ShapeAppearance.BottomSheet.RoundedLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- ═════════ Shapes ═════════ -->
     <style name="CircleImage">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
 
-
-    <style name="LinkedInBottomSheetTheme" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/LinkedInBottomSheetStyle</item>
-    </style>
-
-    <style name="LinkedInBottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.BottomSheet.RoundedLarge</item>
-        <item name="android:background">@android:color/transparent</item>
-    </style>
-
-    <style name="ShapeAppearance.BottomSheet.RoundedLarge" parent="ShapeAppearance.MaterialComponents.SmallComponent">
-        <item name="cornerSizeTopLeft">24dp</item>
-        <item name="cornerSizeTopRight">24dp</item>
-    </style>
-
-    <!-- -->
-    <style name="MyFilterChipStyle" parent="Widget.Material3.Chip.Filter">
-        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
-        <item name="chipBackgroundColor">@color/white</item>
-        <item name="android:textColor">@color/signUpColor</item>
-        <item name="chipStrokeColor">@color/signUpColor</item>
-        <item name="chipStrokeWidth">1dp</item>
-        <item name="checkedIconTint">@color/blue</item>
-    </style>
     <!-- For item_message_media.xml -->
     <style name="MediaThumbnailShape">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">12dp</item>
     </style>
 
+    <!-- ═════════ Chips ═════════ -->
+    <style name="MyFilterChipStyle" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+        <item name="chipBackgroundColor">?attr/colorSurface</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="chipStrokeColor">?attr/colorPrimary</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="checkedIconTint">?attr/colorPrimary</item>
+    </style>
 
-
+    <!-- ═════════ Settings ═════════ -->
     <style name="SettingsSectionLabel">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
