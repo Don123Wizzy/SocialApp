@@ -27,7 +27,7 @@ class CompleteProfileRepositoryImpl @Inject constructor(
 
     private var uploadedProfileImageUrl: String? = null
 
-    override suspend fun createProfile(completeProfileData: CompleteProfileData) : Result<Unit> {
+    override suspend fun createProfile(completeProfileData: CompleteProfileData): Result<Unit> {
 
         return try {
             val profileImageUri = completeProfileData.uri
@@ -41,23 +41,25 @@ class CompleteProfileRepositoryImpl @Inject constructor(
 
             Result.success(Unit)
 
-        }catch (e: Exception){
+        } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
     private suspend fun updateFireStore(bio: String, jobTitle: String): Result<Unit> {
         return try {
-            val uid = auth.currentUser?.uid ?:return Result.failure(Exception("User not logged in"))
+            val uid =
+                auth.currentUser?.uid ?: return Result.failure(Exception("User not logged in"))
             val userDocument = firestore.collection(FireStoreCollections.USERS).document(uid)
-            userDocument.update(
-                mapOf(
-                    FireStoreUserFields.JOB_TITLE to jobTitle,
-                    FireStoreUserFields.BIO to bio,
-                    FireStoreUserFields.USER_PROFILE_IMAGE to uploadedProfileImageUrl,
-                    FireStoreUserFields.USER_ID to uid
-                )
-            ).await()
+            // Only include the photo when a NEW one was uploaded, so a skipped photo keeps the existing one
+            val updates = mutableMapOf<String, Any>(
+                FireStoreUserFields.JOB_TITLE to jobTitle,
+                FireStoreUserFields.BIO to bio,
+                FireStoreUserFields.USER_ID to uid
+            )
+            uploadedProfileImageUrl?.let { updates[FireStoreUserFields.USER_PROFILE_IMAGE] = it }
+            userDocument.update(updates)
+                .await()
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e("updateFireStore", "something went wrong!", e)
@@ -79,8 +81,8 @@ class CompleteProfileRepositoryImpl @Inject constructor(
                 cloudinaryApi.uploadImage(cloudName, multipartConverterFile, uploadPreset)
 
             Result.success(cloudinaryUpload.secureUrl)
-        }catch (e : Exception){
-            Log.e("uploadToCloudinary","Something went wrong!", e)
+        } catch (e: Exception) {
+            Log.e("uploadToCloudinary", "Something went wrong!", e)
             Result.failure(CompleteProfileErrorException(CompleteProfileError.CloudinaryUploadFailed))
         }
     }

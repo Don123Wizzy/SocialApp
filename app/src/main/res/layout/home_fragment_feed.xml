@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="@dimen/space_xs"
-    android:paddingBottom="@dimen/space_xs"
+    android:paddingTop="12dp"
+    android:paddingBottom="4dp"
     android:clipChildren="false"
     android:clipToPadding="false">
 
@@ -14,9 +13,9 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/imContentProfilePic"
-        android:layout_width="@dimen/avatar_size"
-        android:layout_height="@dimen/avatar_size"
-        android:layout_marginStart="@dimen/space_s"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="16dp"
         android:contentDescription="@string/profile_picture_desc"
         android:scaleType="centerCrop"
         android:src="@drawable/ic_placeholder"
@@ -24,36 +23,73 @@
         app:layout_constraintTop_toTopOf="parent"
         app:shapeAppearanceOverlay="@style/CircleImage" />
 
-    <!-- Name: sits between avatar and Follow button -->
+    <!-- "⋮" menu: far right, centred on the avatar -->
+    <ImageView
+        android:id="@+id/ib_three_vertical_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/more_options_desc"
+        android:focusable="true"
+        android:padding="10dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_more_vert"
+        app:layout_constraintBottom_toBottomOf="@id/imContentProfilePic"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/imContentProfilePic" />
+
+    <!-- Follow: small outlined pill, left of the "⋮" -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnFollow"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_marginEnd="4dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:text="@string/follow_label"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:cornerRadius="16dp"
+        app:layout_constraintBottom_toBottomOf="@id/imContentProfilePic"
+        app:layout_constraintEnd_toStartOf="@id/ib_three_vertical_button"
+        app:layout_constraintTop_toTopOf="@id/imContentProfilePic" />
+
     <TextView
         android:id="@+id/tvContentProfileName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_xs"
-        android:layout_marginEnd="@dimen/space_xs"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:textSize="18sp"
+        android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toStartOf="@id/btnFollow"
         app:layout_constraintStart_toEndOf="@id/imContentProfilePic"
         app:layout_constraintTop_toTopOf="@id/imContentProfilePic"
         tools:text="Ajewole Williams" />
 
-    <!-- Job description: sits between avatar and the 3-dot menu -->
     <TextView
         android:id="@+id/tvContentProfileJobDesc"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="2dp"
-        android:layout_marginEnd="@dimen/space_xs"
+        android:layout_marginEnd="8dp"
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:textSize="14sp"
-        app:layout_constraintEnd_toStartOf="@id/ib_three_vertical_button"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toStartOf="@id/btnFollow"
         app:layout_constraintStart_toEndOf="@id/imContentProfilePic"
         app:layout_constraintTop_toBottomOf="@id/tvContentProfileName"
         tools:text="Android Developer" />
@@ -62,59 +98,27 @@
         android:id="@+id/tvTimeStamp"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="2dp"
-        android:layout_marginEnd="@dimen/space_xs"
+        android:layout_marginEnd="8dp"
+        android:alpha="0.7"
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="?android:attr/textColorSecondary"
         android:textSize="12sp"
-        app:layout_constraintEnd_toStartOf="@id/ib_three_vertical_button"
+        app:layout_constraintEnd_toStartOf="@id/btnFollow"
         app:layout_constraintStart_toEndOf="@id/imContentProfilePic"
         app:layout_constraintTop_toBottomOf="@id/tvContentProfileJobDesc"
-        tools:text="2 hours ago" />
+        tools:text="28 12 2026, 9:45 PM" />
 
-    <TextView
-        android:id="@+id/btnFollow"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/space_s"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:clickable="true"
-        android:focusable="true"
-        android:minWidth="@dimen/min_touch_target"
-        android:minHeight="@dimen/min_touch_target"
-        android:gravity="center"
-        android:text="@string/follow_label"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/imContentProfilePic" />
-
-    <!-- 3-dot menu: sits directly under Follow, aligned to the job line -->
-    <ImageView
-        android:id="@+id/ib_three_vertical_button"
-        android:layout_width="@dimen/min_touch_target"
-        android:layout_height="@dimen/min_touch_target"
-        android:layout_marginEnd="@dimen/space_s"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:clickable="true"
-        android:contentDescription="@string/more_options_desc"
-        android:focusable="true"
-        android:padding="12dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_more_vert"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnFollow" />
-
-    <!-- Barrier: content starts below whichever is taller (avatar or text column or buttons) -->
+    <!-- Content starts below whichever is taller: the avatar or the text column -->
     <androidx.constraintlayout.widget.Barrier
         android:id="@+id/barrierHeaderBottom"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:barrierDirection="bottom"
-        app:constraint_referenced_ids="imContentProfilePic,tvTimeStamp,ib_three_vertical_button" />
+        app:constraint_referenced_ids="imContentProfilePic,tvTimeStamp" />
 
     <!-- ========== CONTENT ========== -->
 
@@ -122,10 +126,11 @@
         android:id="@+id/tvContentContent"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_s"
-        android:layout_marginTop="@dimen/space_xs"
-        android:layout_marginEnd="@dimen/space_s"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
         android:ellipsize="end"
+        android:lineSpacingMultiplier="1.15"
         android:maxLines="4"
         android:scrollHorizontally="false"
         android:textSize="15sp"
@@ -138,11 +143,12 @@
         android:id="@+id/tvReadMore"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_s"
-        android:layout_marginTop="2dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
         android:clickable="true"
         android:focusable="true"
         android:text="@string/read_more_label"
+        android:textColor="?attr/colorPrimary"
         android:textSize="14sp"
         android:textStyle="bold"
         android:visibility="gone"
@@ -150,101 +156,91 @@
         app:layout_constraintTop_toBottomOf="@id/tvContentContent"
         tools:visibility="visible" />
 
-    <!-- ========== IMAGE CAROUSEL ========== -->
+    <!-- ========== IMAGES ========== -->
+    <!-- clipToOutline trims the images to the rounded shape of the background -->
 
     <com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.PostImageCarousel
         android:id="@+id/postImageCarousel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_post_image"
+        android:clipToOutline="true"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvReadMore"
         tools:visibility="visible" />
 
-    <!-- ========== COUNTS ========== -->
-
-    <TextView
-        android:id="@+id/tvLikeCount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_s"
-        android:layout_marginTop="@dimen/space_s"
-        android:text="@string/zero_likes_label"
-        android:textSize="13sp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/postImageCarousel" />
-
-    <TextView
-        android:id="@+id/tvNoOfComment"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/space_s"
-        android:textSize="13sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/tvLikeCount"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:text="12 comments" />
-
-    <!-- ========== DIVIDER ========== -->
-
-    <View
-        android:id="@+id/viewDividerLine"
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_marginStart="@dimen/space_s"
-        android:layout_marginTop="@dimen/space_s"
-        android:layout_marginEnd="@dimen/space_s"
-        android:background="?android:attr/listDivider"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvLikeCount" />
-
-    <!-- ========== ACTION BUTTONS ========== -->
+    <!-- ========== ACTIONS: like + count, comment + count, share on the right ========== -->
 
     <LinearLayout
         android:id="@+id/layoutActionButtons"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginTop="4dp"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/viewDividerLine">
+        app:layout_constraintTop_toBottomOf="@id/postImageCarousel">
 
         <ImageButton
             android:id="@+id/ibLikeButton"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/min_touch_target"
-            android:layout_weight="1"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/like_button_desc"
-            android:padding="@dimen/icon_padding"
+            android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/like_button" />
 
+        <TextView
+            android:id="@+id/tvLikeCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="14sp"
+            tools:text="12" />
+
         <ImageButton
             android:id="@+id/ibCommentButton"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/min_touch_target"
-            android:layout_weight="1"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/comment_button_desc"
-            android:padding="@dimen/icon_padding"
+            android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_comment" />
 
+        <TextView
+            android:id="@+id/tvNoOfComment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="14sp"
+            tools:text="12 Comments" />
+
+        <!-- pushes share to the far right -->
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
         <ImageButton
             android:id="@+id/ibShareButton"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/min_touch_target"
-            android:layout_weight="1"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/share_button_desc"
-            android:padding="@dimen/icon_padding"
+            android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_share" />
 

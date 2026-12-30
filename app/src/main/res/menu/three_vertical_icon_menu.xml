@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menu_search_conversation"
+        android:title="Search Conversation" />
+
+    <item
+        android:id="@+id/menu_media_links_file"
+        android:title="Media, links and files" />
+
+</menu>

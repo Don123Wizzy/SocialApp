@@ -16,4 +16,12 @@ interface CloudinaryApi {
         @Part file: MultipartBody.Part,
         @Part("upload_preset") uploadPreset: RequestBody
     ): CloudinaryUploadResponse
+
+    @Multipart
+    @POST("v1_1/{cloudName}/video/upload")
+    suspend fun uploadVideo(
+        @Path("cloudName") cloudName: String,
+        @Part file: MultipartBody.Part,
+        @Part("upload_preset") uploadPreset: RequestBody
+    ): CloudinaryUploadResponse
 }

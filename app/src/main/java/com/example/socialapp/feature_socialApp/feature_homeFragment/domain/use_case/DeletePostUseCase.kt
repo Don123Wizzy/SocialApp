@@ -4,10 +4,6 @@ import com.example.socialapp.data.Post
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.repository.HomeFeedRepository
 import javax.inject.Inject
 
-class DeletePostUseCase @Inject constructor(
-    private val homeFeedRepository: HomeFeedRepository
-) {
-    suspend operator fun invoke (post : Post) {
-        homeFeedRepository.deletePost(post)
-    }
+class DeletePostUseCase @Inject constructor(private val homeFeedRepository: HomeFeedRepository) {
+    suspend operator fun invoke(postId: String): Result<Unit> = homeFeedRepository.deletePost(postId)
 }

@@ -3,6 +3,7 @@ package com.example.socialapp.feature_socialApp.di
 import com.example.socialapp.feature_socialApp.data.remote.cloudinary.CloudinaryApi
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Module
 import dagger.Provides
@@ -25,6 +26,12 @@ object NetworkModule {
     @Singleton
     fun provideFireBaseAuth() : FirebaseAuth {
         return FirebaseAuth.getInstance()
+    }
+
+    @Provides
+    @Singleton
+    fun provideFirebaseDatabase(): FirebaseDatabase {
+        return FirebaseDatabase.getInstance()
     }
 
 

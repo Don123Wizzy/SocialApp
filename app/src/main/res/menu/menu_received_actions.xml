@@ -1,0 +1,11 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menu_copy"
+        android:title="Copy" />
+
+    <item
+        android:id="@+id/menu_react"
+        android:title="React" />
+
+</menu>

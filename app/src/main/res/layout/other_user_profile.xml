@@ -5,59 +5,41 @@
     android:layout_height="match_parent"
     android:background="@android:color/white">
 
-    <!-- ========================================================= -->
-    <!-- PROFILE CONTENT -->
-    <!-- ========================================================= -->
+    <!-- OTHER USER PROFILE CONTENT -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/profileContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- 25% of the screen -->
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/coverGuideline"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            app:layout_constraintGuide_percent="0.25" />
-        <!-- Cover image -->
-        <ImageView
-            android:id="@+id/imCoverImage"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:contentDescription="@string/cover_image"
-            android:scaleType="centerCrop"
-            app:layout_constraintBottom_toBottomOf="@id/coverGuideline"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-        <!-- Circular profile image -->
+        <!-- Profile image -->
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imProfileImage"
-            android:layout_width="120dp"
-            android:layout_height="120dp"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
             android:layout_marginStart="24dp"
-            android:layout_marginBottom="-40dp"
+            android:layout_marginTop="24dp"
             android:contentDescription="@string/profile_picture"
             android:scaleType="centerCrop"
-            app:layout_constraintBottom_toBottomOf="@id/imCoverImage"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:shapeAppearanceOverlay="@style/CircleImage" />
+
         <!-- User name -->
         <TextView
             android:id="@+id/tvUserName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
-            android:layout_marginTop="56dp"
+            android:layout_marginTop="20dp"
             android:layout_marginEnd="24dp"
-            android:text="@string/name"
+            android:text=""
             android:textColor="@color/signUpColor"
-            android:textSize="26sp"
+            android:textSize="24sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/imCoverImage" />
+            app:layout_constraintTop_toBottomOf="@id/imProfileImage" />
+
         <!-- Job title -->
         <TextView
             android:id="@+id/tvJobTitle"
@@ -66,12 +48,13 @@
             android:layout_marginStart="24dp"
             android:layout_marginTop="4dp"
             android:layout_marginEnd="24dp"
-            android:text="@string/specification"
+            android:text=""
             android:textColor="@android:color/darker_gray"
-            android:textSize="16sp"
+            android:textSize="15sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvUserName" />
+
         <!-- Short bio -->
         <TextView
             android:id="@+id/tvShortBio"
@@ -81,13 +64,14 @@
             android:layout_marginTop="8dp"
             android:layout_marginEnd="24dp"
             android:lineSpacingExtra="3dp"
-            android:text="@string/what_you_do"
+            android:text=""
             android:textColor="@android:color/darker_gray"
-            android:textSize="16sp"
+            android:textSize="15sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvJobTitle" />
-        <!-- Followers -->
+
+        <!-- Followers label -->
         <TextView
             android:id="@+id/tvFollowers"
             android:layout_width="wrap_content"
@@ -96,7 +80,7 @@
             android:layout_marginTop="20dp"
             android:text="@string/Followers"
             android:textColor="@color/signUpColor"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvShortBio" />
@@ -109,23 +93,62 @@
             android:layout_marginStart="8dp"
             android:text="0"
             android:textColor="@color/signUpColor"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/tvFollowers"
             app:layout_constraintStart_toEndOf="@id/tvFollowers"
             app:layout_constraintTop_toTopOf="@id/tvFollowers" />
-        <!-- Message button -->
+
+        <!-- Follow Button Container -->
+        <FrameLayout
+            android:id="@+id/followButtonContainer"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintEnd_toStartOf="@id/btnMessage"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvFollowers">
+
+            <!-- Follow Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFollow"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="@string/follow"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                app:cornerRadius="12dp" />
+
+            <!-- Loading Indicator -->
+            <ProgressBar
+                android:id="@+id/followProgressBar"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+
+        </FrameLayout>
+
+        <!-- Message button: enabled according to follow state -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMessage"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="48dp"
+            android:layout_marginStart="8dp"
             android:layout_marginEnd="24dp"
+            android:enabled="false"
             android:text="@string/Message"
             android:textAllCaps="false"
-            app:layout_constraintBottom_toBottomOf="@id/tvFollowers"
+            android:textSize="14sp"
+            app:cornerRadius="12dp"
+            app:layout_constraintBottom_toBottomOf="@id/followButtonContainer"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/tvFollowers" />
-        <!-- Tabs -->
+            app:layout_constraintStart_toEndOf="@id/followButtonContainer"
+            app:layout_constraintTop_toTopOf="@id/followButtonContainer" />
+
+        <!-- Profile tabs -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/otherUserTabLayout"
             android:layout_width="0dp"
@@ -133,8 +156,9 @@
             android:layout_marginTop="24dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvFollowers"
+            app:layout_constraintTop_toBottomOf="@id/followButtonContainer"
             app:tabMode="fixed" />
+
         <!-- Posts / Comments content -->
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/otherUserProfileViewPager"
@@ -144,6 +168,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/otherUserTabLayout" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- ========================================================= -->

@@ -1,22 +1,27 @@
 package com.example.socialapp.feature_socialApp.feature_homeFragment.domain.repository
 import com.example.socialapp.data.Post
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.model.CurrentUserProfile
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.model.PostLiveUpdate
 import kotlinx.coroutines.flow.Flow
 
 interface HomeFeedRepository {
 
-    suspend fun getPost() : List<Post>
-    fun resetPagination ()
-    suspend fun likePost (post : Post) : Result<Unit>
-    suspend fun deletePost(post: Post)
-    suspend fun editPost(post: Post)
+    suspend fun getPost(): List<Post>
+    fun resetPagination()
 
-    suspend fun followPost (targetUserId : String)
+    suspend fun likePost(postId: String): Result<Boolean>
+    suspend fun deletePost(postId: String): Result<Unit>
+    suspend fun editPost(postId: String, newText: String): Result<Unit>
 
-    suspend fun unFollowPost (targetUserId: String)
+    suspend fun followPost(targetUserId: String): Boolean
+    suspend fun unFollowPost(targetUserId: String)
 
     fun getFollowingUserIds(): Flow<Set<String>>
 
-    suspend fun getPostFromLink (postId : String)
+    suspend fun getPostFromLink(postId: String)
 
+    fun getCurrentUserProfile(): Flow<CurrentUserProfile>
 
+    // Live numbers for a page of posts. ONE listener for the whole list of IDs.
+    fun observePostUpdates(postIds: List<String>): Flow<PostLiveUpdate>
 }

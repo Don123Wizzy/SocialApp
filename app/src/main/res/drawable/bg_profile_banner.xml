@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Your brand color -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/signUpColor" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+
+    <!-- A soft darkening toward the bottom, for depth -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#40000000"
+                android:startColor="#00000000" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+
+</layer-list>

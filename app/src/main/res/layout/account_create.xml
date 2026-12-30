@@ -153,6 +153,19 @@
         app:layout_constraintStart_toStartOf="@id/etFullName"
         app:layout_constraintTop_toBottomOf="@id/etConfirmPassword" />
 
+    <ProgressBar
+        android:id="@+id/signUpProgress"
+        style="?android:attr/progressBarStyleSmall"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:elevation="8dp"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btnSignUpCreate"
+        app:layout_constraintEnd_toEndOf="@id/btnSignUpCreate"
+        app:layout_constraintStart_toStartOf="@id/btnSignUpCreate"
+        app:layout_constraintTop_toTopOf="@id/btnSignUpCreate" />
+
 
     <!-- Back to Login -->
     <TextView

@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
 
-
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
@@ -33,13 +32,13 @@
         </activity>
 
 
-
         <activity
             android:name=".MainActivity"
+            android:windowSoftInputMode="adjustNothing"
             android:exported="true">
 
-            <intent-filter
-                android:autoVerify="true">
+
+            <intent-filter android:autoVerify="true">
 
                 <!-- What operation? -->
                 <action android:name="android.intent.action.VIEW" />
@@ -52,40 +51,77 @@
 
                 <!-- Which URLs can this Activity handle? -->
                 <data
-                    android:scheme="https"
                     android:host="don-wizzy-social-app.web.app"
-                    android:pathPrefix="/post" />
+                    android:pathPrefix="/post"
+                    android:scheme="https" />
 
             </intent-filter>
 
         </activity>
-        <activity android:name=".SettingsActivity"/>
-        <activity android:name=".ReportActivity"/>
-        <activity android:name=".NotificationActivity"/>
-        <activity android:name=".feature_socialApp.feature_other_user_profile.presentation.OtherUserProfileScreen"/>
-        <activity android:name=".feature_socialApp.feature_completeProfile.presentation.CompleteProfileScreen"/>
-        <activity android:name=".feature_socialApp.feature_imageEditActivity.presentation.ImageEditActivityScreen"/>
-        <activity android:name=".feature_socialApp.feature_create_acct.presentation.CreateAcctScreen"/>
-        <activity android:name=".feature_socialApp.feature_createPost.presentation.CreatePostScreen"/>
-        <activity android:name=".feature_socialApp.feature_UserProfile.presentation.UserProfileScreen"/>
-        <activity android:name=".feature_socialApp.feature_editProfile.presentation.EditProfileScreen"/>
+        <activity android:name=".feature_socialApp.feature_other_user_profile.presentation.OtherUserProfileScreen" />
+        <activity android:name=".feature_socialApp.feature_completeProfile.presentation.CompleteProfileScreen" />
+        <activity android:name=".feature_socialApp.feature_imageEditActivity.presentation.ImageEditActivityScreen" />
+        <activity android:name=".feature_socialApp.feature_discover_users.presentation.DiscoveryScreen" />
+        <activity android:name=".feature_socialApp.feature_create_acct.presentation.CreateAcctScreen" />
 
+        <activity android:name=".feature_socialApp.feature_UserProfile.presentation.UserProfileScreen" />
+        <activity android:name=".feature_socialApp.feature_editProfile.presentation.EditProfileScreen" />
+        <activity android:name=".feature_socialApp.feature_Interests.presentation.InterestScreen" />
+        <activity android:name=".feature_socialApp.feature_communication.presentation.MediaComposeActivity" />
+        <activity
+            android:name=".feature_socialApp.feature_communication.presentation.ChatActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature_socialApp.feature_communication.presentation.MediaViewerActivity"
+            android:exported="false" />
 
+        <activity
+            android:name=".feature_socialApp.feature_communication.presentation.chat_search.ChatSearchActivity"
+            android:exported="false" />
 
+        <activity
+            android:name=".feature_socialApp.feature_communication.presentation.chat_search.ChatMediaActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".feature_socialApp.feature_createPost.presentation.CreatePostScreen"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity android:name=".feature_socialApp.feature_notification.presentation.NotificationScreen"/>
+        <activity android:name=".feature_socialApp.feature_friend_list.presentation.FriendListScreen" android:exported="false" />
+        <activity android:name=".feature_socialApp.feature_settings.presentation.SettingsScreen" android:exported="false" />
+        <activity android:name=".feature_socialApp.feature_settings.presentation.DeleteAccountScreen" android:exported="false" />
+        <activity android:name=".feature_socialApp.feature_report.presentation.ReportActivity" android:exported="false" />
+
+        <activity android:name=".feature_socialApp.feature_login.presentation.VerifyEmailScreen" android:exported="false" />
+
+        <activity
+            android:name=".feature_socialApp.feature_imageEditActivity.presentation.ImageCropScreen"
+            android:screenOrientation="portrait" />
 
 
         <provider
-            android:authorities="com.example.socialapp.provider"
             android:name="androidx.core.content.FileProvider"
+            android:authorities="com.example.socialapp.provider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths"/>
+                android:resource="@xml/file_paths" />
 
         </provider>
 
-
+        <!-- NEW: WorkManager's startup provider -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
 
 
     </application>

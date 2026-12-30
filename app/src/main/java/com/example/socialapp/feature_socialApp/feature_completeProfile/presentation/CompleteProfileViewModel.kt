@@ -47,9 +47,6 @@ class CompleteProfileViewModel @Inject constructor(
 
             }
 
-            is CompleteProfileEvents.NavigateToMain -> {
-
-            }
 
             is CompleteProfileEvents.Continue -> {
                 val jobTitle = _uiState.value.jobTitle
@@ -60,7 +57,7 @@ class CompleteProfileViewModel @Inject constructor(
                     val result = completeProfileUseCase(jobTitle, bio, selectedUri)
                     result.fold(
                         onSuccess = {
-                            sendOneTimeEvents(CompleteProfileEvents.NavigateToMain)
+                            sendOneTimeEvents(CompleteProfileEvents.Continue)
                         },
                         onFailure = { exception ->
                             when (exception) {

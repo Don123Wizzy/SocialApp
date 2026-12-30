@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.socialapp.databinding.FragmentViewPagerCommentItemViewHolderBinding
-import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.CommentModel
+import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.model.CommentModel
 
 class ViewPagerCommentAdapter :
     ListAdapter<CommentModel, ViewPagerCommentAdapter.ViewPagerCommentItemViewHolder>(diffUtil) {

@@ -3,6 +3,7 @@ package com.example.socialapp.feature_socialApp.feature_profileFragment.presenta
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.socialapp.feature_socialApp.data.repository.UserPresenceRepository
 import com.example.socialapp.feature_socialApp.feature_profileFragment.domain.model.UserDetailError
 import com.example.socialapp.feature_socialApp.feature_profileFragment.domain.model.UserDetailException
 import com.example.socialapp.feature_socialApp.feature_profileFragment.domain.use_case.GetUserProfilePicAndUserNameUseCase
@@ -20,7 +21,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileFragmentViewModel @Inject constructor(
     private val getUserProfilePicAndUserNameUseCase: GetUserProfilePicAndUserNameUseCase,
-    private val signOutUseCase: SignOutUseCase
+    private val signOutUseCase: SignOutUseCase,
+    private val userPresenceRepository: UserPresenceRepository
 ) : ViewModel() {
     init {
         getUserProfilePicAndUserName()
@@ -63,6 +65,9 @@ class ProfileFragmentViewModel @Inject constructor(
 
             is ProfileFragmentEvents.Logout -> {
                 signOutUseCase()
+                viewModelScope.launch {
+                    userPresenceRepository.stopObservingConnection()
+                }
                 sendOneTimeEvents(ProfileFragmentEvents.Logout)
             }
             else -> {}

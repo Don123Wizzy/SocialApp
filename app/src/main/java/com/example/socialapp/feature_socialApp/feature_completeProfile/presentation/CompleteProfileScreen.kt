@@ -20,11 +20,12 @@ import com.bumptech.glide.Glide
 import com.example.socialapp.MainActivity
 import com.example.socialapp.R
 import com.example.socialapp.databinding.ActivityCompleteProfileScreenBinding
+import com.example.socialapp.feature_socialApp.feature_Interests.presentation.InterestScreen
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class CompleteProfileScreen() : AppCompatActivity() {
+class CompleteProfileScreen : AppCompatActivity() {
     private lateinit var binding: ActivityCompleteProfileScreenBinding
     private val viewModel: CompleteProfileViewModel by viewModels()
 
@@ -79,8 +80,8 @@ class CompleteProfileScreen() : AppCompatActivity() {
         //user is navigated here and immediately see his/her google image picture
         val googlePhotoUrl = intent.getStringExtra("googleProfilePicture")
 
-        Log.d("PHOTO_TEST", "URL before Glide = $googlePhotoUrl")
 
+       //Load googleImage if user does not pick any image
         Glide.with(this)
             .load(googlePhotoUrl)
             .placeholder(R.drawable.ic_placeholder)
@@ -132,14 +133,15 @@ class CompleteProfileScreen() : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.uiState.collect { state ->
-                        Glide.with(binding.root).load(state.uri).into(binding.ivProfileImage)
+                        // Only show a photo the user picked. A null here must not wipe the Google photo.
+                        state.uri?.let { Glide.with(binding.root).load(it).into(binding.ivProfileImage) }
 
                         if (binding.etJobTitle.text.toString() != state.jobTitle) {
                             binding.etJobTitle.setText(state.jobTitle)
                         }
 
                         if (binding.etBio.text.toString() != state.bio) {
-                            binding.etJobTitle.setText(state.bio)
+                            binding.etBio.setText(state.bio)      // was etJobTitle
                         }
                     }
 
@@ -147,10 +149,13 @@ class CompleteProfileScreen() : AppCompatActivity() {
                 launch {
                     viewModel.oneTimeEvents.collect { oneTimeEvents ->
                         when (oneTimeEvents) {
-                            is CompleteProfileEvents.NavigateToMain -> {
+
+                            is CompleteProfileEvents.Continue -> {
+
                                 val intent =
-                                    Intent(this@CompleteProfileScreen, MainActivity::class.java)
+                                    Intent(this@CompleteProfileScreen, InterestScreen::class.java)
                                 startActivity(intent)
+
                             }
                             is CompleteProfileEvents.CloudinaryUploadFailedMessageToast -> {
                                 Toast.makeText(this@CompleteProfileScreen, oneTimeEvents.message,Toast.LENGTH_SHORT ).show()

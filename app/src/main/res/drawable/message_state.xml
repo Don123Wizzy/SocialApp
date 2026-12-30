@@ -2,9 +2,9 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:drawable="@drawable/ic_message_open_icon" android:state_selected="true"/>
+        android:drawable="@drawable/ic_conversation_open_icon" android:state_selected="true"/>
 
     <item
-        android:drawable="@drawable/ic_message_icon"/>
+        android:drawable="@drawable/ic_conversation_icon"/>
 
 </selector>

@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.os.bundleOf
@@ -16,20 +17,32 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.navOptions
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.SimpleItemAnimator
+import com.bumptech.glide.Glide
 import com.example.socialapp.R
 import com.example.socialapp.adapters.ColouredSpace
 import com.example.socialapp.adapters.HomeFragmentAdapter
 import com.example.socialapp.data.Post
+import com.example.socialapp.databinding.DialogEditCommentBinding
 import com.example.socialapp.databinding.FragmentHomeBinding
 import com.example.socialapp.feature_socialApp.config.NavigationArgs
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.presentation.CommentBottomSheetScreen
 import com.example.socialapp.feature_socialApp.feature_createPost.presentation.CreatePostScreen
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkError
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.model.PostRules
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LoadPostFromLinkCallState
+import com.example.socialapp.feature_socialApp.feature_notification.presentation.NotificationScreen
+import com.example.socialapp.feature_socialApp.feature_notification.presentation.NotificationScreenViewModel
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import androidx.core.widget.addTextChangedListener
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.PostFailure
+import com.google.android.material.snackbar.Snackbar
 
 @AndroidEntryPoint
 class HomeFragmentScreen : Fragment() {
@@ -37,12 +50,26 @@ class HomeFragmentScreen : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private val viewModel: HomeFragmentViewModel by viewModels()
-
     private lateinit var homeFragmentAdapter: HomeFragmentAdapter
     private var isBottomNavVisible = true
 
     private lateinit var layoutManager : LinearLayoutManager
     private lateinit var postIdToScroll : String
+
+    private var commentsToOpenForPostId: String? = null
+
+    // Comment to highlight once the sheet opens (null = none)
+    private var commentToHighlightId: String? = null
+
+    // Opens the comment sheet for a post, optionally telling it which comment to highlight
+    private fun showCommentSheet(postId: String, commentId: String?) {
+        val sheet = CommentBottomSheetScreen()
+        sheet.arguments = bundleOf(
+            NavigationArgs.DOCUMENT_ID to postId,
+            NavigationArgs.COMMENT_ID to commentId
+        )
+        sheet.show(parentFragmentManager, "CommentBottomSheet")
+    }
 
 
     override fun onCreateView(
@@ -62,6 +89,16 @@ class HomeFragmentScreen : Fragment() {
         val postIdFromLinkCall = arguments?.getString("postId")
 
         if (postIdFromLinkCall != null) {
+
+            if (arguments?.getBoolean("openComments") == true) {
+                // Post whose comment sheet should open once that post has loaded (null = nothing pending)
+                commentsToOpenForPostId = postIdFromLinkCall
+                // Consume the flag so it can't reopen when the view is recreated
+                arguments?.putBoolean("openComments", false)
+
+                commentToHighlightId = arguments?.getString("commentId")
+                arguments?.putString("commentId", null)
+            }
 
             if (viewModel.uiState.value.posts.any { it.documentId == postIdFromLinkCall }) {
 
@@ -118,6 +155,9 @@ class HomeFragmentScreen : Fragment() {
             ColouredSpace(space = resources.getDimensionPixelSize(R.dimen.recycler_spacing))
         binding.rvRecyclerView.addItemDecoration(decoration)
 
+        // A live count change shouldn't make the whole row fade out and back in
+        (binding.rvRecyclerView.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+
         setupBottomNavScrollListener()
         setUpNextPaginationPageListener()
 
@@ -125,8 +165,35 @@ class HomeFragmentScreen : Fragment() {
             viewModel.onEvents(HomeFragmentEvents.FloatingActionButton)
         }
 
+        binding.btnCreateFirstPost.setOnClickListener { viewModel.onEvents(HomeFragmentEvents.FloatingActionButton) }
+
+        binding.notificationBellContainer.setOnClickListener {
+            startActivity(Intent(requireActivity(), NotificationScreen::class.java))
+        }
+
+
+        binding.ivHeaderProfile.setOnClickListener {
+            // Same navigation as tapping the Profile tab
+            findNavController().navigate(R.id.ProfileFragment, null, navOptions {
+                popUpTo(R.id.HomeFragment) { inclusive = false }
+                launchSingleTop = true
+            })
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.currentUserProfile.collect { profile ->
+                        binding.tvHeaderTitle.text = profile.name.orEmpty()
+                        homeFragmentAdapter.currentUserId = profile.userId
+                        Glide.with(binding.root)
+                            .load(profile.imageUrl)
+                            .placeholder(R.drawable.ic_profile_icon)
+                            .error(R.drawable.ic_profile_icon)
+                            .circleCrop()
+                            .into(binding.ivHeaderProfile)
+                    }
+                }
                 launch {
                     viewModel.event.collect { homeFragmentEvents ->
                         when (homeFragmentEvents) {
@@ -153,8 +220,21 @@ class HomeFragmentScreen : Fragment() {
                                     Toast.LENGTH_SHORT).show()
                             }
 
+                            is HomeFragmentEvents.OneTimeEvents.PostActionFailed -> {
+                                val message = when (homeFragmentEvents.failure) {
+                                    PostFailure.NotAllowed -> R.string.post_error_not_allowed
+                                    PostFailure.PostUnavailable -> R.string.post_error_unavailable
+                                    PostFailure.EditQueued -> R.string.post_error_edit_queued
+                                    PostFailure.EmptyText, PostFailure.TooLong -> R.string.post_error_text
+                                    PostFailure.NetworkIssue -> R.string.post_error_network
+                                    else -> R.string.post_error_generic
+                                }
+                                Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+                            }
+
                             else -> {}
                         }
+
 
                     }
                 }
@@ -197,6 +277,12 @@ class HomeFragmentScreen : Fragment() {
                                 binding.layoutUnknownError.visibility = View.GONE
 
                                 postIdToScroll = result.postId
+
+                                if (commentsToOpenForPostId == result.postId) {
+                                    commentsToOpenForPostId = null
+                                    showCommentSheet(result.postId, commentToHighlightId)   // now passes the comment id
+                                    commentToHighlightId = null                             // use it only once
+                                }
 
 
                                 homeFragmentAdapter.submitList(homeFragmentState.posts) {
@@ -250,41 +336,99 @@ class HomeFragmentScreen : Fragment() {
                         // so i have to expose the state to the adapter lass
                         homeFragmentAdapter.followButtonState = homeFragmentState.followButtonState
                         homeFragmentAdapter.likeButtonState = homeFragmentState.likeButtonState
+                        showDeletingDialog(homeFragmentState.isDeletingPost)
+
+                        // The very first user, or a feed whose last post was just deleted
+                        binding.layoutEmptyFeed.isVisible = !homeFragmentState.isInitialLoading
+                                && homeFragmentState.posts.isEmpty()
+                                && homeFragmentState.loadPostFromLinkCallState == LoadPostFromLinkCallState.Initial
 
                     }
                 }
+
+                launch {
+                    viewModel.unreadNotificationCount.collect { count ->
+                        binding.notificationBadge.isVisible = count > 0
+                        binding.notificationBadge.text = if (count > 99) "99+" else count.toString()
+                    }
+                }
+                launch { viewModel.observeLiveUpdates() }
 
             }
         }
     }
 
     private fun showPopUpMenu(post: Post, anchorView: View) {
-        val popOutMenu = PopupMenu(
-            requireContext(),
-            anchorView
-        )
-        popOutMenu.inflate(R.menu.pop_menu)
-
-        popOutMenu.setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.menu_edit -> {
-                    viewModel.onEvents(
-                        HomeFragmentEvents.EditButton(post)
-                    )
-                    true
+        PopupMenu(requireContext(), anchorView).apply {
+            inflate(R.menu.pop_menu)
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    R.id.menu_edit -> { showEditPostDialog(post); true }
+                    R.id.menu_delete -> { showDeletePostDialog(post); true }
+                    else -> false
                 }
+            }
+            show()
+        }
+    }
+    // The text only. The images stay as they are. Uses the same box as the comment editor.
+    private fun showEditPostDialog(post: Post) {
+        val original = PostRules.normalize(post.content)
+        val form = DialogEditCommentBinding.inflate(layoutInflater)
+        form.tilEditComment.counterMaxLength = PostRules.MAX_LENGTH
+        form.etEditComment.setText(original)
+        form.etEditComment.setSelection(original.length)
 
-                R.id.menu_delete -> {
-                    viewModel.onEvents(
-                        HomeFragmentEvents.DeleteButton(post)
-                    )
-                    true
-                }
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.post_edit_title)
+            .setView(form.root)
+            .setPositiveButton(R.string.post_save, null)    // the real click is set below, so we control when it closes
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
 
-                else -> false
+        dialog.setOnShowListener {
+            val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+
+            // Save works only for a real change: not empty, not too long, not the same text
+            fun refresh() {
+                val text = PostRules.normalize(form.etEditComment.text.toString())
+                save.isEnabled = text.isNotEmpty() && text.length <= PostRules.MAX_LENGTH && text != original
+            }
+            refresh()
+            form.etEditComment.addTextChangedListener { refresh() }
+
+            save.setOnClickListener {
+                viewModel.onEvents(HomeFragmentEvents.EditPostSubmitted(post.documentId, form.etEditComment.text.toString()))
+                dialog.dismiss()
             }
         }
-        popOutMenu.show()
+        dialog.show()
+    }
+
+    private fun showDeletePostDialog(post: Post) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.post_delete_title)
+            .setMessage(R.string.post_delete_message)
+            .setPositiveButton(R.string.post_delete) { _, _ ->
+                viewModel.onEvents(HomeFragmentEvents.DeletePostConfirmed(post.documentId))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    // A delete can take a few seconds on a big post: show progress, and block taps meanwhile
+    private var deletingDialog: AlertDialog? = null
+
+    private fun showDeletingDialog(show: Boolean) {
+        if (show && deletingDialog == null) {
+            deletingDialog = MaterialAlertDialogBuilder(requireContext())
+                .setView(R.layout.dialog_deleting_post)
+                .setCancelable(false)
+                .show()
+        } else if (!show) {
+            deletingDialog?.dismiss()
+            deletingDialog = null
+        }
     }
 
     interface BottomNavController {
@@ -362,6 +506,7 @@ class HomeFragmentScreen : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        showDeletingDialog(false)   // never leave a dialog attached to a destroyed screen
         _binding = null
     }
 

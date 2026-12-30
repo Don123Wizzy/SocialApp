@@ -1,47 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:padding="12dp"
-    android:fitsSystemWindows="true"
-    android:background="?android:attr/selectableItemBackground"
-    >
+    android:layout_height="wrap_content">
 
-    <ImageView
-        android:id="@+id/imgProfile"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:scaleType="centerCrop"
-        android:contentDescription="Profile image"
-        android:clipToOutline="true"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
+    <!-- Layer 1: delete background, revealed while swiping -->
+    <FrameLayout
+        android:id="@+id/deleteBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/colorError">
 
-    <!-- Notification Text -->
-    <TextView
-        android:id="@+id/tvNotificationText"
-        android:layout_width="0dp"
+        <ImageView
+            android:id="@+id/deleteIconStart"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="24dp"
+            android:contentDescription="@string/notification_delete"
+            android:src="@drawable/ic_delete"
+            app:tint="?attr/colorOnError" />
+
+        <ImageView
+            android:id="@+id/deleteIconEnd"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center_vertical|end"
+            android:layout_marginEnd="24dp"
+            android:contentDescription="@string/notification_delete"
+            android:src="@drawable/ic_delete"
+            app:tint="?attr/colorOnError" />
+    </FrameLayout>
+
+    <!-- Layer 2: foreground content (must be opaque so it hides the background) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/notificationForeground"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="John Doe started following you"
-        android:textSize="16sp"
-        android:textColor="@android:color/black"
-        app:layout_constraintStart_toEndOf="@id/imgProfile"
-        app:layout_constraintTop_toTopOf="@id/imgProfile"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginStart="12dp"/>
+        android:background="?attr/colorSurface"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="12dp">
 
-    <!-- Time -->
-    <TextView
-        android:id="@+id/tvTime"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="5 mins ago"
-        android:textSize="13sp"
-        android:textColor="@android:color/darker_gray"
-        app:layout_constraintStart_toStartOf="@id/tvNotificationText"
-        app:layout_constraintTop_toBottomOf="@id/tvNotificationText"
-        app:layout_constraintBottom_toBottomOf="@id/imgProfile"/>
+        <View
+            android:id="@+id/unreadDot"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:background="@drawable/bg_unread_dot"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <ImageView
+            android:id="@+id/ivActorProfile"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/notification_profile_picture"
+            android:scaleType="centerCrop"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+        <TextView
+            android:id="@+id/tvActorName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/cardPostPreview"
+            app:layout_constraintStart_toEndOf="@id/ivActorProfile"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="John" xmlns:tools="http://schemas.android.com/tools" />
+
+        <TextView
+            android:id="@+id/tvNotificationMessage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="@id/tvActorName"
+            app:layout_constraintStart_toStartOf="@id/tvActorName"
+            app:layout_constraintTop_toBottomOf="@id/tvActorName"
+            tools:text="liked your post." xmlns:tools="http://schemas.android.com/tools" />
+
+        <TextView
+            android:id="@+id/tvNotificationTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:alpha="0.7"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toEndOf="@id/tvActorName"
+            app:layout_constraintStart_toStartOf="@id/tvActorName"
+            app:layout_constraintTop_toBottomOf="@id/tvNotificationMessage"
+            tools:text="2h" xmlns:tools="http://schemas.android.com/tools" />
+
+        <!-- Optional post preview -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardPostPreview"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:visibility="gone"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="0dp"
+            app:layout_constraintEnd_toStartOf="@id/unreadDot"
+            android:layout_marginEnd="12dp"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivPostPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/notification_post_preview"
+                android:scaleType="centerCrop" />
+        </com.google.android.material.card.MaterialCardView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

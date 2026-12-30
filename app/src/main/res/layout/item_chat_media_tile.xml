@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/item_chat_media_tile.xml (the height is set in code to make it square) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="120dp"
+    android:padding="1dp">
+
+    <ImageView
+        android:id="@+id/tileImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#22000000"
+        android:contentDescription="Media"
+        android:scaleType="centerCrop" />
+
+    <ImageView
+        android:id="@+id/tilePlayIcon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center"
+        android:contentDescription="Video"
+        android:src="@android:drawable/ic_media_play"
+        android:tint="@android:color/white"
+        android:visibility="gone" />
+</FrameLayout>

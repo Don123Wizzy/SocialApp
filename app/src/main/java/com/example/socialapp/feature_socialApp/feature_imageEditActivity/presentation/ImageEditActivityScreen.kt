@@ -3,11 +3,11 @@ package com.example.socialapp.feature_socialApp.feature_imageEditActivity.presen
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -15,8 +15,10 @@ import androidx.viewpager2.widget.ViewPager2
 import com.canhub.cropper.CropImageContract
 import com.canhub.cropper.CropImageContractOptions
 import com.canhub.cropper.CropImageOptions
+import com.canhub.cropper.CropImageView
 import com.example.socialapp.adapters.UserSelectedImageAdapter
 import com.example.socialapp.databinding.ActivityViewpager2Binding
+import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -30,30 +32,26 @@ class ImageEditActivityScreen : AppCompatActivity() {
 
     // GalleryImagePickerLauncher
     private val imageLauncher =
-        registerForActivityResult(ActivityResultContracts.GetMultipleContents())
-        { uris ->
+        registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
             if (uris.isNotEmpty()) {
-                newlyAddedImageUri.addAll(uris) // This to overt the original List to MutableList Type
-                viewModel.onEvents(ImageEditActivityEvents.AddedImages(newlyAddedImageUri)) //Instead of List type, a MutableList type is passed
-                // Also when the galleryImagePicker is launched the user select images, when the done button is liked
-            }                                                                               // The viewModel.onEvents(ImageEditActivityEvents.AddedImages(newlyAddedImageUri) is ran and selectedImageUri are sent to the viewModel and further encapsulated so that it be collected in the ImageEditActivityScreen
-        }
-
-    //EditScreenLauncher
-    private val editScreenLauncher = registerForActivityResult(CropImageContract()) { result ->
-        if (result.isSuccessful) {
-            val editedUri = result.uriContent
-            val id = viewModel.uiState.value.currentEditImageId
-            editedUri?.let { uri ->
-                viewModel.onEvents(
-                    ImageEditActivityEvents.EditedImage(
-                        editedUri,
-                        id
-                    )
-                )
+                viewModel.onEvents(ImageEditActivityEvents.AddedImages(uris.toMutableList()))
             }
         }
-    }
+
+
+    //EditScreenLauncher: opens our own crop screen
+    private val editScreenLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val data = result.data
+            if (result.resultCode == RESULT_OK && data != null) {
+                val editedUri =
+                    IntentCompat.getParcelableExtra(data, ImageCropScreen.EXTRA_RESULT_URI, Uri::class.java)
+                val id = viewModel.uiState.value.currentEditImageId
+                editedUri?.let {
+                    viewModel.onEvents(ImageEditActivityEvents.EditedImage(it, id))
+                }
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,48 +62,34 @@ class ImageEditActivityScreen : AppCompatActivity() {
         val viewPager = binding.viewpager2
         viewPager.adapter = adapter
         viewPager.orientation = ViewPager2.ORIENTATION_HORIZONTAL
+        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) = updateCounter()
+        })
 
 
-        //The comment activity sent images through intent to this current activity
-        val receivedUris = intent.getParcelableArrayListExtra<Uri>("listOfSelectedUris")
-
-        receivedUris?.let {
-            viewModel.onEvents(ImageEditActivityEvents.ReceivedImagesFromCommentActivity(it.toMutableList()))
-
+        // Only on a fresh start. After a rotation the ViewModel still holds the edited images.
+        if (savedInstanceState == null) {
+            intent.getParcelableArrayListExtra<Uri>("listOfSelectedUris")?.let {
+                viewModel.onEvents(ImageEditActivityEvents.ReceivedImagesFromCommentActivity(it.toMutableList()))
+            }
         }
 
         binding.addButton.setOnClickListener {
             viewModel.onEvents(ImageEditActivityEvents.OneTime.GalleryImageOneTimeEvent)
         }
+
         binding.editButton.setOnClickListener {
-
-            val currentPageIndex =
-                viewPager.currentItem // Get the index of the currently shown image on the viewPager
-
-            val currentEditableOnScreen =
-                viewModel.uiState.value.editableImages //with the index of the displayed image on the viewPager,
-            // i obtained the Uri of that index from the the single source of truth(viewModel)
-
-            val currentEditableOnScreenPosition = currentEditableOnScreen[currentPageIndex]
-
-            viewModel.onEvents(
-                ImageEditActivityEvents.OneTime.EditButton(
-                    currentEditableOnScreenPosition
-                )
-            )
+            val image = viewModel.uiState.value.editableImages.getOrNull(viewPager.currentItem)
+                ?: return@setOnClickListener
+            viewModel.onEvents(ImageEditActivityEvents.OneTime.EditButton(image))
         }
 
         binding.deleteButton.setOnClickListener {
-            val currentPageIndex = viewPager.currentItem
-            val currentEditableOnScreen = viewModel.uiState.value.editableImages
-            val currentDeletableOnScreenPosition = currentEditableOnScreen[currentPageIndex]
-            viewModel.onEvents(
-                ImageEditActivityEvents.OneTime.DeleteButton(
-                    currentDeletableOnScreenPosition
-                )
-            )
-
+            val image = viewModel.uiState.value.editableImages.getOrNull(viewPager.currentItem)
+                ?: return@setOnClickListener
+            viewModel.onEvents(ImageEditActivityEvents.OneTime.DeleteButton(image))
         }
+
         binding.cancelButton.setOnClickListener {
             viewModel.onEvents(ImageEditActivityEvents.OneTime.CloseActivity)
         }
@@ -125,10 +109,8 @@ class ImageEditActivityScreen : AppCompatActivity() {
 
                             is ImageEditActivityEvents.OneTime.EditButton -> {
                                 editScreenLauncher.launch(
-                                    CropImageContractOptions(
-                                        events.editableImage.uri,
-                                        CropImageOptions()
-                                    )
+                                    Intent(this@ImageEditActivityScreen, ImageCropScreen::class.java)
+                                        .putExtra(ImageCropScreen.EXTRA_SOURCE_URI, events.editableImage.uri)
                                 )
                             }
 
@@ -159,18 +141,25 @@ class ImageEditActivityScreen : AppCompatActivity() {
 
                     }
                 }
-                launch {
-                    viewModel.uiState.collect { state ->
-                        adapter.submitList(state.editableImages)
-
-
+                viewModel.uiState.collect { state ->
+                    // Every image was deleted: nothing left to edit, so go back
+                    if (state.editableImages.isEmpty()) {
+                        setResult(RESULT_CANCELED)
+                        finish()
+                        return@collect
                     }
-
+                    adapter.submitList(state.editableImages) { updateCounter() }
                 }
 
 
             }
         }
 
+    }
+
+    private fun updateCounter() {
+        val total = adapter.itemCount
+        binding.tvPageCounter.text =
+            if (total == 0) "" else "${binding.viewpager2.currentItem + 1} of $total"
     }
 }

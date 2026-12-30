@@ -6,4 +6,5 @@ object FireStorePostFields {
     const val TIME_STAMP = "timestamp"
     const val IS_LIKED = "liked"
     const val COMMENT_COUNT = "commentCount"
+    const val EDITED_AT = "editedAt"
 }

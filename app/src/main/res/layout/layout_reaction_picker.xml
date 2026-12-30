@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center"
+    android:padding="8dp"
+    android:background="@drawable/bg_reaction_picker">
+
+    <TextView
+        android:id="@+id/emoji_like"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="👍"
+        android:textSize="20sp"
+        android:padding="6dp" />
+
+    <TextView
+        android:id="@+id/emoji_love"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="❤️"
+        android:textSize="20sp"
+        android:padding="6dp" />
+
+    <TextView
+        android:id="@+id/emoji_laugh"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="😂"
+        android:textSize="20sp"
+        android:padding="6dp" />
+
+    <TextView
+        android:id="@+id/emoji_wow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="😮"
+        android:textSize="20sp"
+        android:padding="6dp" />
+
+    <TextView
+        android:id="@+id/emoji_sad"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="😢"
+        android:textSize="20sp"
+        android:padding="6dp" />
+
+    <TextView
+        android:id="@+id/emoji_pray"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🙏"
+        android:textSize="20sp"
+        android:padding="6dp" />
+
+    <TextView
+        android:id="@+id/emoji_more"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:gravity="center"
+        android:text="+"
+        android:textSize="20sp"
+        android:textColor="#555555"
+        android:background="@drawable/bg_emoji_more"
+        android:clickable="true"
+        android:focusable="true" />
+
+</LinearLayout>
+
+

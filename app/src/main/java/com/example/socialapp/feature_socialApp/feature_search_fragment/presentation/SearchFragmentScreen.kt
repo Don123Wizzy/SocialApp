@@ -113,7 +113,6 @@ class SearchFragmentScreen : Fragment() {
                         when (events){
                             is SearchFragmentEvents.ClickSearchedUser -> {
                                 val otherUserId = events.user.userId
-                                Log.d("OGO_LEE", "$otherUserId")
                                 val intent = Intent(requireContext(), OtherUserProfileScreen::class.java)
                                 intent.putExtra(NavigationArgs.OTHER_USER_ID, otherUserId)
                                 startActivity(intent)

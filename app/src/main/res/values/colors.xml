@@ -25,10 +25,19 @@
 
 
     <!--PostId from Link call not available -->
-    <color name="unavailable_circle_bg">#1AFFFFFF</color>
+    <color name="unavailable_circle_bg">#1A000000</color>
     <color name="unavailable_icon">#9AA0A6</color>
-    <color name="unavailable_title">#FFFFFF</color>
+    <color name="unavailable_title">#202124</color>
     <color name="unavailable_message">#9AA0A6</color>
     <color name="unavailable_button_text">#000000</color>
+    <color name="blue">#2196F3</color>
+
+
+    <!--received message  -->
+    <color name="message_received_background">#E0E0E0</color>
+
+
+
+
 
 </resources>

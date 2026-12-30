@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -17,10 +18,14 @@ import com.example.socialapp.R
 import com.example.socialapp.databinding.LoginBinding
 import com.example.socialapp.feature_socialApp.feature_completeProfile.presentation.CompleteProfileScreen
 import com.example.socialapp.feature_socialApp.feature_create_acct.presentation.CreateAcctScreen
+import com.example.socialapp.feature_socialApp.feature_login.domain.model.AuthState
+import com.example.socialapp.feature_socialApp.feature_login.domain.model.LoginFailure
+import com.example.socialapp.feature_socialApp.feature_settings.presentation.DeleteAccountScreen
 import com.google.android.gms.auth.GoogleAuthException
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -44,19 +49,23 @@ class LoginScreen : AppCompatActivity() {
                 viewModel.onEvents(LoginEvents.SignInWithGoogleClicked(googleToken))
 
 
-            } catch (e: GoogleAuthException) {
-
+            } catch (e: ApiException) {
+                Toast.makeText(this, R.string.login_google_failed, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    // Sends the user to finish the deletion instead of into the app
+    private fun openDeletionResume() {
+        startActivity(DeleteAccountScreen.createIntent(this, resume = true))
+        finish()
     }
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
 
-        splashScreen.setKeepOnScreenCondition {
-            viewModel.state.value.userLoggedIn == null
-        }
+        splashScreen.setKeepOnScreenCondition { viewModel.state.value.authState == null }
 
         super.onCreate(savedInstanceState)
 
@@ -65,8 +74,11 @@ class LoginScreen : AppCompatActivity() {
         enableEdgeToEdge()
 
         supportActionBar?.hide()
-
-
+        binding.tvForgotPassword.setOnClickListener {
+            // Hand over whatever is already typed in the email box
+            ForgotPasswordSheet.newInstance(binding.etEmail1.text.toString())
+                .show(supportFragmentManager, "ForgotPasswordSheet")
+        }
 
         binding.tvCreateAnAcct.setOnClickListener {
             viewModel.onEvents(LoginEvents.OneTimeEvents.CreateAcct)
@@ -117,8 +129,17 @@ class LoginScreen : AppCompatActivity() {
                         if (binding.etPassword1.text.toString() != state.password) {
                             binding.etPassword1.setText(state.password)
                         }
-                        if (state.userLoggedIn == true) {
-                            navigateToMain()
+                        // While logging in: a spinner replaces the label, and the button can't be tapped again
+                        binding.loginProgress.isVisible = state.isLoading
+                        binding.btnLogin.isEnabled = !state.isLoading
+                        binding.btnLogin.text = if (state.isLoading) "" else getString(R.string.login_button)
+
+                        // Someone who was already signed in when the app opened
+                        when (state.authState) {
+                            AuthState.Ready ->
+                                if (viewModel.isDeletionPending()) openDeletionResume() else navigateToMain()
+                            AuthState.NeedsVerification -> openVerifyEmail()
+                            AuthState.SignedOut, null -> {}   // stay here: this IS the login screen
                         }
                     }
                 }
@@ -146,14 +167,13 @@ class LoginScreen : AppCompatActivity() {
                                 val googleUriToUrl = oneTimeEvents.uri.toString()
                                 val intent =
                                     Intent(this@LoginScreen, CompleteProfileScreen::class.java)
-                                intent.putExtra("googleProfilePicture", googleUriToUrl)
+                                intent.putExtra("googleProfilePicture", oneTimeEvents.uri?.toString())
                                 startActivity(intent)
                             }
 
                             is LoginEvents.OneTimeEvents.NavigateToMain -> {
-                                val intent =
-                                    Intent(this@LoginScreen, MainActivity::class.java)
-                                startActivity(intent)
+                                if (viewModel.isDeletionPending()) openDeletionResume()
+                                else startActivity(Intent(this@LoginScreen, MainActivity::class.java))
                             }
 
                             is LoginEvents.OneTimeEvents.CreateAcct -> {
@@ -161,9 +181,27 @@ class LoginScreen : AppCompatActivity() {
                                 startActivity(intent)
 
                             }
+                            is LoginEvents.OneTimeEvents.NavigateToVerifyEmail -> openVerifyEmail()
+
+                            is LoginEvents.OneTimeEvents.NavigateToCompleteProfile -> {
+                                startActivity(Intent(this@LoginScreen, CompleteProfileScreen::class.java))
+                                finish()
+                            }
+
+                            is LoginEvents.OneTimeEvents.ShowLoginFailure -> {
+                                val message = when (oneTimeEvents.failure) {
+                                    LoginFailure.EmptyInput -> R.string.login_error_empty
+                                    LoginFailure.InvalidCredentials -> R.string.login_error_invalid
+                                    LoginFailure.AccountDisabled -> R.string.login_error_disabled
+                                    LoginFailure.TooManyRequests -> R.string.login_error_too_many
+                                    LoginFailure.NetworkIssue -> R.string.login_error_network
+                                    LoginFailure.Unknown -> R.string.login_error_generic
+                                }
+                                Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+                            }
+
 
                             else -> {}
-
                         }
                     }
 
@@ -179,6 +217,15 @@ class LoginScreen : AppCompatActivity() {
             Intent(this, MainActivity::class.java)
         )
         finish()
+    }
+
+    // "Check your inbox". The task is cleared, so Back can't return to the login form.
+    private fun openVerifyEmail() {
+        if (isFinishing) return
+        startActivity(
+            Intent(this, VerifyEmailScreen::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
     }
 
 }

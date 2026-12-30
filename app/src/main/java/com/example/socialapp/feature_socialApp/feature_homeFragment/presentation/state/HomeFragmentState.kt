@@ -9,5 +9,6 @@ data class HomeFragmentState(
     val hasMorePosts : Boolean = true,
     val followButtonState: FollowButtonState = FollowButtonState.Initial,
     val likeButtonState: LikeButtonState = LikeButtonState.Idle,
-    val loadPostFromLinkCallState: LoadPostFromLinkCallState = LoadPostFromLinkCallState.Initial
+    val loadPostFromLinkCallState: LoadPostFromLinkCallState = LoadPostFromLinkCallState.Initial,
+    val isDeletingPost: Boolean = false     // a post delete is running: the screen shows a progress dialog
 )

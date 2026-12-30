@@ -5,4 +5,9 @@ object FireStoreCollections {
     const val POSTS = "posts"
     const val COMMENTS = "comment"
 
+    const val CONVERSATION = "conversations"
+
+    // FireStoreCollections: add
+    const val REPORTS = "reports"
+
 }

@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_main">#121212</color>      <!-- very dark background instead of white -->
-    <color name="bg_shape1">#37474F</color>    <!-- muted dark blue-gray -->
+    <color name="bg_main">#121212</color>
+    <color name="bg_shape1">#37474F</color>
     <color name="bg_shape2">#455A64</color>
     <color name="interactive_button">#FFFFFFFF</color>
     <color name="divider_line_color">#33FFFFFF</color>
+    <color name="message_received_background">#333333</color>
+
+    <!-- Added: the "Post unavailable" screens keep their current dark-mode look -->
+    <color name="unavailable_circle_bg">#1AFFFFFF</color>
+    <color name="unavailable_title">#FFFFFF</color>
+    <!-- Added: the "Go to Home" button is dark (bg_main) in night mode, so its text must be light -->
+    <color name="unavailable_button_text">#FFFFFF</color>
 </resources>

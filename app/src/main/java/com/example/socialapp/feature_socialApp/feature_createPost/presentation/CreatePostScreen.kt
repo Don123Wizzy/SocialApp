@@ -8,6 +8,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
@@ -60,9 +62,23 @@ class CreatePostScreen : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         binding = ActivityCommentBinding.inflate(layoutInflater) // turning the outermost hierarchy and it nested items into real view
-        setContentView(binding.root) // making it visible on screen
+        enableEdgeToEdge()
+        setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())   // the keyboard
+
+            view.setPadding(
+                view.paddingLeft,
+                systemBars.top,
+                view.paddingRight,
+                // keyboard height when it is open, otherwise the navigation bar
+                maxOf(systemBars.bottom, ime.bottom)
+            )
+            insets
+        }
         supportActionBar?.hide()
         val postPreviewAdapter = binding.postImageViewPager
         postPreviewAdapter.adapter = adapter
@@ -196,32 +212,26 @@ class CreatePostScreen : AppCompatActivity() {
         }
     }
 
-    //Hey i thought about this function myself appreciate
-    fun calculatePostImageViewPagerHeight (state: CreatePostState){
+    // Remembers which image the preview was last sized for, so typing doesn't re-run the sizing
+    private var sizedForUrl: String? = null
 
-        val uploadedUrls = state.uploadedPostImage
+    fun calculatePostImageViewPagerHeight(state: CreatePostState) {
+        val firstImage = state.uploadedPostImage.first()
 
+        // Same first image as last time: nothing to recalculate
+        if (firstImage.url == sizedForUrl) return
+        sizedForUrl = firstImage.url
 
-        // Giving the postImageViewPager the height of the first Image
+        val aspectRatio = firstImage.height.toFloat() / firstImage.width.toFloat()
 
-        val firstImage = uploadedUrls.first()
-        val firstImageHeight = firstImage.height.toFloat()
-        val firstImageWidth = firstImage.width.toFloat()
-        val aspectRatio = firstImageHeight/firstImageWidth
-
-
-        // doOnLayout means
-        //Run this code after this View has gone through layout and its size is known
         binding.postImageViewPager.doOnLayout { view ->
-            val postImageViewPagerWidth = view.width
-            //Hence
-            val postImageViewPagerHeight = (aspectRatio * postImageViewPagerWidth).toInt()
+            // A tall portrait photo can't take more than half the screen. fitCenter handles the rest.
+            val maxHeight = (resources.displayMetrics.heightPixels * 0.5f).toInt()
+            val wantedHeight = (aspectRatio * view.width).toInt()
 
-            //The instructions that tell the ViewPager's parent how the ViewPager should be laid out.
             view.layoutParams = view.layoutParams.apply {
-                this.height = postImageViewPagerHeight
+                height = wantedHeight.coerceAtMost(maxHeight)
             }
-
         }
     }
 }

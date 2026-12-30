@@ -1,6 +1,6 @@
 package com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.state
 
-import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.CommentModel
+import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.model.CommentModel
 
 sealed interface OtherCommentResultState {
     object Initial : OtherCommentResultState

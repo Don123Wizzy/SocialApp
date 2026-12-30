@@ -35,6 +35,9 @@
     <string name="Message">Message</string>
     <string name="No_Post_Yet">No Posts Yet</string>
     <string name="No_Comment_Yet">No Comments Yet</string>
+    <string name="follow">Follow</string>
+    <string name="following">Following</string>
+
     <!-- Content descriptions (screen reader only, never visible) -->
     <string name="profile_picture_desc">Profile picture</string>
     <string name="more_options_desc">More options</string>
@@ -46,5 +49,277 @@
     <string name="follow_label">+ Follow</string>
     <string name="read_more_label">Read more</string>
     <string name="zero_likes_label">0 likes</string>
+
+
+    <!-- ========================================================= -->
+    <!-- GENERAL ERROR STATES                                      -->
+    <!-- ========================================================= -->
+
+    <!-- Network error -->
+    <string name="error_network_title">No connection</string>
+    <string name="error_network_message">Check your internet connection and try again.</string>
+    <string name="error_network_message_conversation">We couldn\'t load your conversations Please check your internet connection and try again. </string>
+
+    <!-- General error -->
+    <string name="error_something_went_wrong_title">Something went wrong</string>
+    <string name="error_something_went_wrong_message">We couldn\'t complete your request. Please try again.</string>
+
+    <!-- Unidentified user -->
+    <string name="error_user_not_found_title">User not found</string>
+    <string name="error_user_not_found_message">We couldn\'t find this user. They may no longer be available.</string>
+
+    <!-- Unknown error -->
+    <string name="error_unknown_title">Unexpected error</string>
+    <string name="error_unknown_message">An unexpected error occurred. Please try again.</string>
+
+    <!-- Actions -->
+    <string name="error_try_again">Try again</string>
+    <string name="error_go_back">Go back</string>
+    <string name="error_back_to_login">Back to Login</string>
+
+    <!-- Permission denied -->
+    <string name="error_permission_denied_title">Permission denied</string>
+    <string name="error_permission_denied_message">You don\'t have permission to perform this action.</string>
+
+    <!-- Notification -->
+    <string name="notification_delete">Delete notification</string>
+    <string name="notification_profile_picture">Profile picture</string>
+    <string name="notification_post_preview">Post preview</string>
+    <string name="notification_followed_you">followed you.</string>
+    <string name="notification_liked_post">liked your post.</string>
+    <string name="notification_commented_post">commented on your post.</string>
+    <string name="notification_replied_comment">replied to your comment.</string>
+    <string name="notification_deleted">Notification deleted</string>
+    <string name="notification_undo">Undo</string>
+    <string name="notification_delete_failed">Couldn\'t delete the notification. It has been restored.</string>
+
+    <string name="notification_dismiss">Dismiss</string>
+
+    <string name="notification_title">Notifications</string>
+    <string name="notification_title_with_count">Notifications (%d)</string>
+
+    <string name="friend_follow">Follow</string>
+    <string name="friend_following">Following</string>
+    <string name="friend_see_more">See more</string>
+
+
+    <!-- ========================================================= -->
+    <!-- FRIENDLIST IN PROFILE                                     -->
+    <!-- ========================================================= -->
+
+    <string name="friend_list_title">Friends</string>
+    <string name="friend_tab_following">Following</string>
+    <string name="friend_tab_followers">Followers</string>
+    <string name="friend_tab_discover">Discover</string>
+    <string name="friend_empty_following_title">Not following anyone yet</string>
+    <string name="friend_empty_following_message">People you follow will show up here.</string>
+    <string name="friend_empty_followers_title">No followers yet</string>
+    <string name="friend_empty_followers_message">When people follow you, they\'ll show up here.</string>
+    <string name="friend_empty_discover_title">You\'re all caught up</string>
+    <string name="friend_empty_discover_message">There\'s nobody new to discover right now. Check again later.</string>
+    <string name="friend_find_people">Find people</string>
+    <string name="friend_follow_failed">Couldn\'t update follow. Please try again.</string>
+    <string name="friend_load_more_failed">Couldn\'t load more people. Please try again.</string>
+
+
+
+   <!-- SETTING -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_notifications">NOTIFICATIONS</string>
+    <string name="settings_section_appearance">APPEARANCE</string>
+    <string name="settings_follows_title">New followers</string>
+    <string name="settings_follows_subtitle">When someone follows you</string>
+    <string name="settings_likes_title">Likes</string>
+    <string name="settings_likes_subtitle">When someone likes your post</string>
+    <string name="settings_comments_title">Comments</string>
+    <string name="settings_comments_subtitle">Comments on your posts and replies to your comments</string>
+    <string name="settings_appearance">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_save_failed">Couldn\'t confirm the change. It will sync when you\'re back online.</string>
+    <string name="settings_load_failed">Couldn\'t load your notification settings.</string>
+
+
+    <!-- Delete Accounts -->
+    <string name="settings_section_account">ACCOUNT</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="delete_title">Delete your account?</string>
+    <string name="delete_resume_title">Finish deleting your account</string>
+    <string name="delete_intro">This is permanent. It can\'t be undone.</string>
+    <string name="delete_resume_intro">Your last deletion didn\'t finish, and some of your data is already gone. Please finish it now.</string>
+    <string name="delete_section_deleted">WILL BE DELETED</string>
+    <string name="delete_deleted_list">• Your profile, posts, comments and likes\n• Who you follow and who follows you\n• Your notifications, settings and reports you sent</string>
+    <string name="delete_section_stays">WILL STAY</string>
+    <string name="delete_stays_list">• Messages you sent stay visible to the people you chatted with, without your name or photo\n• Images you uploaded may stay on our image host for a while</string>
+    <string name="delete_password_hint">Enter your password to confirm</string>
+    <string name="delete_confirm">Delete my account</string>
+    <string name="delete_confirm_google">Confirm with Google and delete</string>
+    <string name="delete_finish">Finish deleting</string>
+    <string name="delete_cancel">Cancel</string>
+    <string name="delete_error_wrong_password">That password isn\'t right.</string>
+    <string name="delete_error_wrong_account">Use the Google account you\'re signed in with.</string>
+    <string name="delete_error_too_many">Too many attempts. Try again in a few minutes.</string>
+    <string name="delete_error_network">No connection. Check your internet and try again.</string>
+    <string name="delete_error_generic">Something went wrong. Please try again.</string>
+    <string name="delete_google_failed">Couldn\'t sign in with Google.</string>
+    <string name="delete_running_title">Deleting your account…</string>
+    <string name="delete_failed_title">Deletion didn\'t finish</string>
+    <string name="delete_keep_open">Keep the app open until this finishes.</string>
+    <string name="delete_step_progress">Step %1$d of %2$d: %3$s</string>
+    <string name="delete_failed_at">It stopped at: %1$s. Your account is still active.</string>
+    <string name="delete_retry">Retry</string>
+    <string name="delete_confirm_again">Confirm again</string>
+    <string name="delete_recent_login">For your security, please confirm your identity again.</string>
+    <string name="delete_done">Your account was deleted.</string>
+    <string name="delete_step_notifications_sent">Removing notifications you sent</string>
+    <string name="delete_step_following">Removing who you follow</string>
+    <string name="delete_step_followers">Removing your followers</string>
+    <string name="delete_step_posts">Deleting your posts</string>
+    <string name="delete_step_comments">Deleting your comments and replies</string>
+    <string name="delete_step_likes">Removing your likes</string>
+    <string name="delete_step_conversations">Cleaning up conversations</string>
+    <string name="delete_step_own_data">Deleting notifications and settings</string>
+    <string name="delete_step_presence">Removing online status</string>
+    <string name="delete_step_profile">Deleting your profile</string>
+    <string name="delete_step_account">Deleting your login</string>
+    <string name="delete_step_reports">Deleting reports you sent</string>
+    <string name="delete_signed_out">You\'re signed out. If your account was deleted, you\'re all set. Otherwise, sign in again to finish deleting it.</string>
+    <string name="comment_deleted_placeholder">This comment was deleted</string>
+    <string name="comment_delete_message_has_replies">This comment has replies. They will be deleted along with it, and this can\'t be undone.</string>
+
+
+  <!-- REPORT ISSUE -->
+    <string name="report_title">Report an issue</string>
+    <string name="report_subtitle">Tell us what\'s wrong and we\'ll look into it.</string>
+    <string name="report_hint">Describe your issue…</string>
+    <string name="report_send">Send report</string>
+    <string name="report_privacy_note">We\'ll include your app version and phone model to help us find the problem.</string>
+    <string name="report_error_empty">Please describe the issue first.</string>
+    <string name="report_error_too_long">That\'s too long. Please shorten it.</string>
+    <string name="report_error_network">No connection. Your report wasn\'t sent. Please try again.</string>
+    <string name="report_error_not_signed_in">Please sign in again to send a report.</string>
+    <string name="report_error_generic">Something went wrong. Please try again.</string>
+    <string name="report_sent">Thanks! Your report was sent.</string>
+
+
+    <!-- chat screen -->
+    <string name="chat_deleted_banner">This person deleted their account. You can no longer send messages.</string>
+    <string name="chat_deleted_user">Deleted user</string>
+
+
+    <!-- FORGOT SCREEN -->
+    <string name="reset_title">Reset your password</string>
+    <string name="reset_subtitle">Enter the email you signed up with and we\'ll send you a link to choose a new password.</string>
+    <string name="reset_email_hint">Email</string>
+    <string name="reset_send">Send reset link</string>
+    <string name="reset_resend">Send again</string>
+    <string name="reset_resend_in">Send again in %1$ds</string>
+    <string name="reset_sent">If an account exists for %1$s, we\'ve sent a link to reset the password. Check your inbox and your spam folder.</string>
+    <string name="reset_error_invalid_email">Enter a valid email address.</string>
+    <string name="reset_error_too_many">Too many requests. Please wait a few minutes and try again.</string>
+    <string name="reset_error_network">No connection. Check your internet and try again.</string>
+    <string name="reset_error_generic">Something went wrong. Please try again.</string>
+
+
+    <!-- Verify screen -->
+    <string name="verify_title">Check your inbox</string>
+    <string name="verify_intro">We sent a verification link to %1$s. Tap it, then come back here.</string>
+    <string name="verify_spam_hint">Can\'t see it? Check your spam folder.</string>
+    <string name="verify_check">I\'ve verified my email</string>
+    <string name="verify_preparing">Setting things up…</string>
+    <string name="verify_resend">Resend email</string>
+    <string name="verify_resend_in">Resend in %1$ds</string>
+    <string name="verify_different_email">Use a different email</string>
+    <string name="verify_sign_out">Sign out</string>
+    <string name="verify_different_title">Use a different email?</string>
+    <string name="verify_different_message">This deletes the account you just created, so you can sign up again with the right address.</string>
+    <string name="verify_different_confirm">Delete and start over</string>
+    <string name="verify_msg_not_yet">Not verified yet. Tap the link in the email, then try again.</string>
+    <string name="verify_msg_resent">Email sent again.</string>
+    <string name="verify_msg_too_many">Too many requests. Please wait a few minutes.</string>
+    <string name="verify_msg_network">No connection. Check your internet and try again.</string>
+    <string name="verify_msg_generic">Something went wrong. Please try again.</string>
+
+
+    <!-- Create Acct -->
+    <string name="signup_button">Sign Up</string>
+    <string name="signup_error_name">Enter your name (2 to 50 characters).</string>
+    <string name="signup_error_email">Enter a valid email address.</string>
+    <string name="signup_error_email_in_use">An account with this email already exists. Try logging in, or reset your password.</string>
+    <string name="signup_error_weak_password">Use at least 8 characters.</string>
+    <string name="signup_error_mismatch">The passwords don\'t match.</string>
+    <string name="signup_error_too_many">Too many attempts. Please wait a few minutes.</string>
+    <string name="signup_error_network">No connection. Check your internet and try again.</string>
+    <string name="signup_error_generic">Something went wrong. Please try again.</string>
+    <string name="signup_timeout_title">Taking longer than expected</string>
+    <string name="signup_timeout_message">We couldn\'t confirm your sign-up. If you received a verification email, log in to continue. Otherwise, try again.</string>
+    <string name="signup_timeout_login">Go to login</string>
+    <string name="signup_timeout_retry">Try again</string>
+
+    <!-- LOGIN SCREEN -->
+    <string name="login_button">Login</string>
+    <string name="login_google_failed">Google sign-in failed. Please try again.</string>
+    <string name="login_error_empty">Enter your email and password.</string>
+    <string name="login_error_invalid">Email or password is incorrect.</string>
+    <string name="login_error_disabled">This account has been disabled.</string>
+    <string name="login_error_too_many">Too many attempts. Wait a few minutes, or reset your password.</string>
+    <string name="login_error_network">No connection. Check your internet and try again.</string>
+    <string name="login_error_generic">Something went wrong. Please try again.</string>
+
+
+    <!-- COMMENT -->
+    <string name="comment_like">Like</string>
+    <string name="comment_error_unavailable">This comment is no longer available.</string>
+    <string name="comment_error_network">No connection. Please try again.</string>
+    <string name="comment_error_generic">Something went wrong. Please try again.</string>
+    <string name="comment_edit">Edit</string>
+    <string name="comment_delete">Delete</string>
+    <string name="comment_edit_title">Edit comment</string>
+    <string name="comment_save">Save</string>
+    <string name="comment_edited">edited</string>
+    <string name="comment_delete_title">Delete this comment?</string>
+    <string name="comment_delete_message">This can\'t be undone.</string>
+    <string name="comment_error_not_allowed">You can only change your own comments.</string>
+    <string name="comment_error_edit_queued">No connection. Your edit will be saved when you\'re back online.</string>
+    <string name="comment_error_text">A comment needs 1 to 5000 characters.</string>
+    <string name="comment_error_send_failed">Couldn\'t post your comment.</string>
+
+
+    <plurals name="comment_view_replies">
+        <item quantity="one">View %d reply</item>
+        <item quantity="other">View %d replies</item>
+    </plurals>
+    <string name="comment_view_more_replies">View more replies</string>
+    <string name="comment_hide_replies">Hide replies</string>
+    <string name="comment_replying_to">Replying to %1$s</string>
+    <string name="comment_reply_hint">Write a reply…</string>
+    <string name="comment_cancel_reply">Cancel reply</string>
+    <string name="comment_now">now</string>
+
+
+
+    <!-- A Post View in Home Fragment-->
+    <string name="post_edited">edited</string>
+    <string name="post_edit_title">Edit post</string>
+    <string name="post_save">Save</string>
+    <string name="post_delete_title">Delete this post?</string>
+    <string name="post_delete_message">Its comments, replies and likes will be deleted too. This can\'t be undone.</string>
+    <string name="post_delete">Delete</string>
+    <string name="post_deleting">Deleting your post…</string>
+    <string name="post_error_not_allowed">You can only change your own posts.</string>
+    <string name="post_error_unavailable">This post is no longer available.</string>
+    <string name="post_error_edit_queued">No connection. Your edit will be saved when you\'re back online.</string>
+    <string name="post_error_text">A post needs 1 to 5000 characters.</string>
+    <string name="post_error_network">No connection. Please try again.</string>
+    <string name="post_error_generic">Something went wrong. Please try again.</string>
+    <string name="feed_empty_title">No posts yet</string>
+    <string name="feed_empty_message">When people share something, it will show up here. Be the first!</string>
+    <string name="feed_empty_button">Create a post</string>
+
+
+
+
+
 
 </resources>

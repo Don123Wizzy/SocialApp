@@ -1,0 +1,12 @@
+package com.example.socialapp.feature_socialApp.feature_communication.domain.use_case
+
+import com.example.socialapp.feature_socialApp.feature_communication.domain.repository.CommunicationRepository
+import javax.inject.Inject
+
+class GetCurrentUserIdUseCase @Inject constructor(
+    private val communicationRepository: CommunicationRepository
+) {
+    operator fun invoke(): String {
+        return communicationRepository.getCurrentUserId()
+    }
+}

@@ -1,14 +1,16 @@
 package com.example.socialapp.feature_socialApp.feature_login.presentation
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.socialapp.feature_socialApp.feature_login.domain.model.LoginException
+import com.example.socialapp.feature_socialApp.feature_login.domain.model.LoginFailure
+import com.example.socialapp.feature_socialApp.feature_login.domain.model.VerificationException
+import com.example.socialapp.feature_socialApp.feature_login.domain.model.VerificationFailure
 import com.example.socialapp.feature_socialApp.feature_login.domain.use_cases.CheckAuthStateUseCase
-import com.example.socialapp.feature_socialApp.feature_login.domain.use_cases.CreateAcct
-import com.example.socialapp.feature_socialApp.feature_login.domain.use_cases.ForgotPassword
+import com.example.socialapp.feature_socialApp.feature_login.domain.use_cases.EnsureUserProfileUseCase
 import com.example.socialapp.feature_socialApp.feature_login.domain.use_cases.Login
-import com.example.socialapp.feature_socialApp.feature_login.domain.use_cases.LoginUseCase
 import com.example.socialapp.feature_socialApp.feature_login.domain.use_cases.SignInWithGoogle
+import com.example.socialapp.feature_socialApp.feature_settings.domain.use_case.IsDeletionPendingUseCase
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,140 +18,112 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// LoginViewModel.kt (replace the whole class)
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private var login: Login,
-    private var createAcct: CreateAcct,
-    private var forgotPassword: ForgotPassword,
-    private var signInWithGoogle: SignInWithGoogle,
-    private val checkAuthStateUseCase: CheckAuthStateUseCase
+    private val login: Login,
+    private val signInWithGoogle: SignInWithGoogle,
+    private val checkAuthStateUseCase: CheckAuthStateUseCase,
+    private val ensureUserProfile: EnsureUserProfileUseCase,
+    private val isDeletionPendingUseCase: IsDeletionPendingUseCase
 ) : ViewModel() {
-
 
     private val _state = MutableStateFlow(LoginState())
     val state = _state.asStateFlow()
 
-    init {
-        checkUserLoggedInState()
-    }
-
-
-    val loginUseCase = LoginUseCase(login, createAcct, forgotPassword, signInWithGoogle)
-
-    private val _event = Channel<LoginEvents>()
+    private val _event = Channel<LoginEvents>(Channel.BUFFERED)
     val event = _event.receiveAsFlow()
 
+    init {
+        // The very first thing: where does this person belong? (The splash waits for this.)
+        _state.update { it.copy(authState = checkAuthStateUseCase()) }
+    }
+
     private fun sendOneTimeEvents(event: LoginEvents) {
-        viewModelScope.launch {
-            _event.send(event)
-        }
+        viewModelScope.launch { _event.send(event) }
     }
 
     fun onEvents(loginEvents: LoginEvents) {
         when (loginEvents) {
-            is LoginEvents.UserEmail -> {
-                _state.value = _state.value.copy(
-                    email = loginEvents.email,
-                )
-            }
+            is LoginEvents.UserEmail -> _state.update { it.copy(email = loginEvents.email) }
+            is LoginEvents.UserPassword -> _state.update { it.copy(password = loginEvents.password) }
+            is LoginEvents.LoginClicked -> signInWithEmail(loginEvents.email, loginEvents.password)
+            is LoginEvents.SignInWithGoogleClicked -> signInWithGoogleToken(loginEvents.googleToken)
+            is LoginEvents.OneTimeEvents.CreateAcct ->
+                sendOneTimeEvents(LoginEvents.OneTimeEvents.CreateAcct)
+            else -> {}
+        }
+    }
 
-            is LoginEvents.UserPassword -> {
-                _state.value = _state.value.copy(
-                    password = loginEvents.password
-                )
-            }
+    private fun signInWithEmail(email: String, password: String) {
+        // Guard: a second tap while the first is running would send two logins
+        if (_state.value.isLoading) return
+        _state.update { it.copy(isLoading = true) }
 
-            is LoginEvents.LoginClicked -> {
-                viewModelScope.launch {
-                    val loginResult = loginUseCase.login(loginEvents.email, loginEvents.password)
-                    loginResult.fold(
-                        onSuccess = { loginResult ->
-                            _state.value = _state.value.copy(
-                                userName = loginResult.userName
-                            )
-                            sendOneTimeEvents(LoginEvents.OneTimeEvents.ShowToast("Welcome! ${loginResult.userName}"))
-
-                            sendOneTimeEvents(LoginEvents.OneTimeEvents.NavigateToMain)
-
-                        },
-                        onFailure = { error ->
-                            sendOneTimeEvents(LoginEvents.OneTimeEvents.ShowError("Something went wrong\n" + "Couldn't sign in user"))
-
-
-                        }
-                    )
-                }
-            }
-
-            is LoginEvents.ForgotPasswordClicked -> {
-
-            }
-
-            is LoginEvents.SignInWithGoogleClicked -> {
-                viewModelScope.launch {
-
-                    try {
-                        val credentialObtainedAfterGivingGoogleItToken =
-                            loginUseCase.signInWithGoogle(loginEvents.googleToken)
-
-                        credentialObtainedAfterGivingGoogleItToken.fold(
-                            onSuccess = { firebaseCredential ->
-                                //sendOneTimeEvents(LoginEvents.OneTimeEvents.ShowToast("Welcome! ${firebaseCredential.googleUserName}"))
+        viewModelScope.launch {
+            login(email, password).fold(
+                onSuccess = { result ->
+                    if (!result.isEmailVerified) {
+                        // Logged in, but the email was never confirmed: finish that first
+                        _state.update { it.copy(isLoading = false) }
+                        sendOneTimeEvents(LoginEvents.OneTimeEvents.NavigateToVerifyEmail)
+                    } else {
+                        // Verified. Make sure a profile exists (it may not, if the app was closed
+                        // right after verifying), then decide where to go.
+                        ensureUserProfile().fold(
+                            onSuccess = { created ->
+                                _state.update { it.copy(isLoading = false, userName = result.userName) }
+                                sendOneTimeEvents(LoginEvents.OneTimeEvents.ShowToast("Welcome ${result.userName}"))
                                 sendOneTimeEvents(
-                                    LoginEvents.OneTimeEvents.NavigateToCompleteProfileScreenUsingGoogleSIgnIn(
-                                        firebaseCredential.googleProfileUrl
-                                    )
+                                    if (created) LoginEvents.OneTimeEvents.NavigateToCompleteProfile
+                                    else LoginEvents.OneTimeEvents.NavigateToMain
                                 )
                             },
-                            onFailure = { error -> // This error type here is a throwable ( onFailure: (Throwable) -> R), although the actual input type i passed in the logic repository was an exception but since an exception is a child of the throwable, it also works
-                                val message = when (error) {
-                                    is FirebaseAuthInvalidCredentialsException -> {
-                                        "Your Google sign-in credentials are invalid."
-                                    }
-
-                                    is FirebaseAuthException -> {
-                                        "We couldn't find your account."
-
-                                    }
-
-                                    else -> {
-                                        "Something went wrong. Please try again."
-                                    }
-                                }
-                                sendOneTimeEvents(
-                                    LoginEvents.OneTimeEvents.ShowError(message)
-                                )
+                            onFailure = { error ->
+                                _state.update { it.copy(isLoading = false) }
+                                val failure = if ((error as? VerificationException)?.failure == VerificationFailure.NetworkIssue)
+                                    LoginFailure.NetworkIssue else LoginFailure.Unknown
+                                sendOneTimeEvents(LoginEvents.OneTimeEvents.ShowLoginFailure(failure))
                             }
                         )
-                    } catch (e: Exception) {
-                        Log.e("GOOGLE_SIGN_IN", "Something went wrong!!", e)
                     }
-
-
+                },
+                onFailure = { error ->
+                    _state.update { it.copy(isLoading = false) }
+                    val failure = (error as? LoginException)?.failure ?: LoginFailure.Unknown
+                    sendOneTimeEvents(LoginEvents.OneTimeEvents.ShowLoginFailure(failure))
                 }
-            }
-
-            is LoginEvents.OneTimeEvents.CreateAcct -> {
-                sendOneTimeEvents(LoginEvents.OneTimeEvents.CreateAcct)
-            }
-
-            else -> {}
-
+            )
         }
-
     }
 
-    private fun checkUserLoggedInState() {
-
-        val result = checkAuthStateUseCase()
-
-        _state.value = _state.value.copy(
-            userLoggedIn = result
-        )
+    private fun signInWithGoogleToken(token: String?) {
+        viewModelScope.launch {
+            signInWithGoogle(token).fold(
+                onSuccess = { google ->
+                    // New profile: set it up (the Google photo comes along). Returning user: straight in.
+                    sendOneTimeEvents(
+                        if (google.isNewProfile)
+                            LoginEvents.OneTimeEvents.NavigateToCompleteProfileScreenUsingGoogleSIgnIn(google.googleProfileUrl)
+                        else LoginEvents.OneTimeEvents.NavigateToMain
+                    )
+                },
+                onFailure = { error ->
+                    val message = when (error) {
+                        is FirebaseAuthInvalidCredentialsException -> "Your Google sign-in credentials are invalid."
+                        is FirebaseAuthException -> "We couldn't find your account."
+                        else -> "Something went wrong. Please try again."
+                    }
+                    sendOneTimeEvents(LoginEvents.OneTimeEvents.ShowError(message))
+                }
+            )
+        }
     }
 
-
+    // True if the signed-in user started deleting their account and it never finished
+    fun isDeletionPending(): Boolean = isDeletionPendingUseCase()
 }

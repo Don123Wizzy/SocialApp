@@ -2,10 +2,8 @@
 <resources>
 
 
-
-    <style name="Theme.SocialApp" parent="Theme.MaterialComponents.DayNight.DarkActionBar" >
+    <style name="Theme.SocialApp" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
         <item name="colorPrimary">@color/allButtonCustomize</item>
-
     </style>
 
     <style name="Theme.SocialApp.Launcher" parent="Theme.SplashScreen">
@@ -20,9 +18,7 @@
     </style>
 
 
-
-
-    <style name="LinkedInBottomSheetTheme" parent="Theme.Design.Light.BottomSheetDialog">
+    <style name="LinkedInBottomSheetTheme" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/LinkedInBottomSheetStyle</item>
     </style>
 
@@ -36,5 +32,33 @@
         <item name="cornerSizeTopRight">24dp</item>
     </style>
 
+    <!-- -->
+    <style name="MyFilterChipStyle" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+        <item name="chipBackgroundColor">@color/white</item>
+        <item name="android:textColor">@color/signUpColor</item>
+        <item name="chipStrokeColor">@color/signUpColor</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="checkedIconTint">@color/blue</item>
+    </style>
+    <!-- For item_message_media.xml -->
+    <style name="MediaThumbnailShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+
+
+    <style name="SettingsSectionLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">20dp</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:alpha">0.7</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
 </resources>

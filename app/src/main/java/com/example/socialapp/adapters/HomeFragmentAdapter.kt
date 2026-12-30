@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isInvisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -16,7 +17,6 @@ import com.example.socialapp.data.Post
 import com.example.socialapp.databinding.HomeFragmentFeedBinding
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.FollowButtonState
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LikeButtonState
-import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.PostImageAdapter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -68,6 +68,7 @@ class HomeFragmentAdapter(
                 FollowButtonState.Initial -> null
             }
 
+
             field = value
 
             currentList.forEachIndexed { index, post ->
@@ -103,12 +104,20 @@ class HomeFragmentAdapter(
 
         }
 
+
+    // Who is looking at the feed. Only the author gets the "⋮" menu on a post.
+    var currentUserId: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyItemRangeChanged(0, itemCount)
+        }
+
     // The inner holds reference to the viewHolder
     //You will later using in onBindViewHolder function to access view in the viewHolder layout
     inner class ReferenceToViewHolderViews(val binding: HomeFragmentFeedBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        private val postImageAdapter = PostImageAdapter()
 
         // Moved out of bind() since it doesn't depend on `post` and shouldn't be
         // recreated on every bind call.
@@ -139,7 +148,7 @@ class HomeFragmentAdapter(
                 onReadMoreClick(post)
             }
 
-           //passing the postImages to the PostImageCarousel class
+            //passing the postImages to the PostImageCarousel class
             if (post.imagePostList.isNotEmpty()) {
                 binding.postImageCarousel.visibility = View.VISIBLE
                 binding.postImageCarousel.setImages(post.imagePostList)
@@ -147,7 +156,9 @@ class HomeFragmentAdapter(
                 binding.postImageCarousel.visibility = View.GONE
             }
 
-            binding.tvTimeStamp.text = formatter.format(Date(post.timestamp))
+            val posted = formatter.format(Date(post.timestamp))
+            binding.tvTimeStamp.text =
+                if (post.editedAt != null) "$posted · ${binding.root.context.getString(R.string.post_edited)}" else posted
 
             binding.ibLikeButton.setOnClickListener {
                 onLikeClick(post)
@@ -176,8 +187,9 @@ class HomeFragmentAdapter(
                 onCommentClick(post)
             }
 
+            // 0 and 1 → "Comment", 2 or more → "Comments"
             binding.tvNoOfComment.text =
-                "${post.commentCount} ${if (post.commentCount == 1) "Comment" else "Comments"}"
+                "${post.commentCount} ${if (post.commentCount <= 1) "Comment" else "Comments"}"
 
             binding.ibShareButton.setOnClickListener {
                 onShareClick(post)
@@ -186,6 +198,12 @@ class HomeFragmentAdapter(
             binding.ibThreeVerticalButton.setOnClickListener {
                 onMoreClick(post, binding.ibThreeVerticalButton)
             }
+
+            // Edit and Delete are for the author only. Invisible (not gone), so the layout keeps its shape.
+            val isMine = post.userId != null && post.userId == currentUserId
+            binding.ibThreeVerticalButton.isInvisible = !isMine
+            // You can't follow yourself
+            binding.btnFollow.isInvisible = isMine
 
             binding.btnFollow.setOnClickListener {
                 onFollowClick(post)

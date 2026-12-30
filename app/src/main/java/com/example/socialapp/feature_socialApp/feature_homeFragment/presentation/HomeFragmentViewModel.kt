@@ -1,36 +1,54 @@
 package com.example.socialapp.feature_socialApp.feature_homeFragment.presentation
 
 import androidx.lifecycle.ViewModel
+import kotlin.time.Duration.Companion.seconds
 import androidx.lifecycle.viewModelScope
+import com.example.socialapp.data.Post
+import com.example.socialapp.feature_socialApp.data.repository.UserPresenceRepository
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkError
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkException
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.PostException
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.PostFailure
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.model.CurrentUserProfile
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.model.PostLiveUpdate
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.DeletePostUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.EditPostUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.FollowPostUseCase
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.GetCurrentUserProfileUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.GetFollowingUserIdsUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.GetPostFromLinkCallUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.GetPostsUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.LikePostUseCase
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.ObservePostUpdatesUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.UnFollowUserUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.FollowButtonState
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.HomeFragmentState
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LikeButtonState
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LoadPostFromLinkCallState
+import com.example.socialapp.feature_socialApp.feature_notification.domain.use_case.ObserveUnreadCountUseCase
+import com.google.firebase.Timestamp
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 private const val LIMIT_SIZE = 10
+
+// Only the newest pages are watched. Older ones stay as loaded until the next refresh.
+private const val MAX_LIVE_PAGES = 5
 
 @HiltViewModel
 class HomeFragmentViewModel @Inject constructor(
@@ -41,412 +59,278 @@ class HomeFragmentViewModel @Inject constructor(
     private val followPostUseCase: FollowPostUseCase,
     private val unFollowUserUseCase: UnFollowUserUseCase,
     private val getFollowingUserIdsUseCase: GetFollowingUserIdsUseCase,
-    private val getPostFromLinkCallUseCase: GetPostFromLinkCallUseCase
+    private val getPostFromLinkCallUseCase: GetPostFromLinkCallUseCase,
+    private val observeUnreadCountUseCase: ObserveUnreadCountUseCase,
+    private val getCurrentUserProfileUseCase: GetCurrentUserProfileUseCase,
+    private val observePostUpdatesUseCase: ObservePostUpdatesUseCase,
+    private val userPresenceRepository: UserPresenceRepository  // tracks whether the signed-in user is online
 ) : ViewModel() {
+
+    // Posts with an edit running right now (stops a double tap)
+    private val editInProgress = mutableSetOf<String>()
+
+    // ═════════════════════════════════════════════════════════════════════
+    // 1. STATE AND ONE-TIME EVENTS
+    // ═════════════════════════════════════════════════════════════════════
+
+    private val _uiState = MutableStateFlow(HomeFragmentState())
+    val uiState = _uiState.asStateFlow()
 
     private val _event = Channel<HomeFragmentEvents>(Channel.BUFFERED)
     val event = _event.receiveAsFlow()
 
     fun sendOneTimeEvents(event: HomeFragmentEvents) {
-        viewModelScope.launch {
-            _event.send(event)
-        }
+        viewModelScope.launch { _event.send(event) }
     }
 
-    private val _uiState = MutableStateFlow(HomeFragmentState())
-    val uiState = _uiState.asStateFlow()
+    // ═════════════════════════════════════════════════════════════════════
+    // 2. SMALL LIVE STREAMS (follow list, header, notification badge)
+    // ═════════════════════════════════════════════════════════════════════
 
-
-    // Here getFollowingUserIdsUseCase() is a Flow
-    //i am then converting the Flow to a immutable, read only state flow
-    //The main reason is just to get the latest value of the followingUserIds
+    // The ids of everyone the user follows, kept up to date.
+    // Used to mark "Following" on posts as they load. null = not loaded yet.
     private val followingUserIds: StateFlow<Set<String>?> =
         getFollowingUserIdsUseCase()
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.Eagerly,
-                initialValue = null
-            )
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    // The user's own name and photo for the header, updated live
+    val currentUserProfile: StateFlow<CurrentUserProfile> =
+        getCurrentUserProfileUseCase()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, CurrentUserProfile(null, null))
+
+    // The number on the notification bell
+    val unreadNotificationCount: StateFlow<Int> =
+        observeUnreadCountUseCase()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+
+    // ═════════════════════════════════════════════════════════════════════
+    // 3. BOOKKEEPING
+    // ═════════════════════════════════════════════════════════════════════
+
+    // Posts whose like is being processed right now (stops a double tap)
+    private val likeInProgress = mutableSetOf<String>()
+
+    // The post ids of each page loaded so far, oldest page first. Each page gets its own listener.
+    private val loadedPages = MutableStateFlow<List<List<String>>>(emptyList())
+
+    // Everything above must be declared BEFORE init, because init starts loading straight away
     init {
+        observeFollowRelationship()
         getInitialPaginatedPosts()
+        userPresenceRepository.observeConnection()
     }
+
+    // ═════════════════════════════════════════════════════════════════════
+    // 4. THE ENTRY POINT: every user action arrives here
+    // ═════════════════════════════════════════════════════════════════════
 
     fun onEvents(homeFragmentEvents: HomeFragmentEvents) {
         when (homeFragmentEvents) {
-            is HomeFragmentEvents.FloatingActionButton -> {
-                sendOneTimeEvents(homeFragmentEvents)
-            }
+            // Things only the Fragment can do (open a screen, show a menu): hand them straight back
+            is HomeFragmentEvents.FloatingActionButton,
+            is HomeFragmentEvents.OpenCommentBottomSheet,
+            is HomeFragmentEvents.ThreeVerticalButton -> sendOneTimeEvents(homeFragmentEvents)
 
-            is HomeFragmentEvents.LikeButton -> {
-                viewModelScope.launch {
+            is HomeFragmentEvents.LikeButton -> onLikeClicked(homeFragmentEvents.post)
+            is HomeFragmentEvents.FollowButton -> onFollowClicked(homeFragmentEvents.targetUserId)
+            is HomeFragmentEvents.UnFollowButton -> onUnfollowClicked(homeFragmentEvents.targetUserId)
+            is HomeFragmentEvents.GetPostFromLinkCall -> loadPostFromLink(homeFragmentEvents.postId)
 
-                    _uiState.update { state ->
-                        state.copy(
-                            likeButtonState =
-                                LikeButtonState.IsLoading(
-                                    homeFragmentEvents.post.documentId
-                                )
-                        )
-                    }
+            // These two are replaced in the post-management step (confirmation, real editing)
+            is HomeFragmentEvents.EditPostSubmitted -> editPost(
+                homeFragmentEvents.postId,
+                homeFragmentEvents.newText
+            )
 
-                    val result = likePostUseCase(homeFragmentEvents.post)
+            is HomeFragmentEvents.DeletePostConfirmed -> deletePost(homeFragmentEvents.postId)
 
-                    result.fold(
+            // Not handled here (yet)
+            is HomeFragmentEvents.ProfileButton,
+            is HomeFragmentEvents.ReadMoreReadLess -> Unit
 
-                        onSuccess = {
-                            _uiState.update { state ->
-                                state.copy(
-                                    posts = state.posts.map { post ->
-                                        if (post.documentId ==
-                                            homeFragmentEvents.post.documentId
-                                        ) {
-                                            post.copy(
-                                                liked = !post.liked,
-                                                likeCount = if (post.liked) {
-                                                    post.likeCount - 1
-                                                } else {
-                                                    post.likeCount + 1
-                                                }
+            else -> Unit
+        }
+    }
+
+    // ═════════════════════════════════════════════════════════════════════
+    // 5. LIKING A POST
+    // ═════════════════════════════════════════════════════════════════════
+
+    private fun onLikeClicked(post: Post) {
+        val postId = post.documentId
+
+        // Ignore a tap while this post's like is still being processed
+        if (!likeInProgress.add(postId)) return
+
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(likeButtonState = LikeButtonState.IsLoading(postId)) }
+
+                likePostUseCase(postId).fold(
+                    onSuccess = { nowLiked ->
+                        val watched = isLiveWatched(postId)
+                        _uiState.update { state ->
+                            state.copy(
+                                posts = state.posts.map { p ->
+                                    when {
+                                        p.documentId != postId -> p
+
+                                        // A watched post: only the HEART changes here. The NUMBER arrives from
+                                        // the server through the live listener, so one like can't be counted twice.
+                                        watched -> p.copy(liked = nowLiked)
+
+                                        // An old page with no listener: nobody else will report the new number,
+                                        // so adjust it here (and only if the heart really changes).
+                                        p.liked == nowLiked -> p
+                                        else -> p.copy(
+                                            liked = nowLiked,
+                                            likeCount = (p.likeCount + if (nowLiked) 1 else -1).coerceAtLeast(
+                                                0
                                             )
-                                        } else {
-                                            post
-                                        }
-                                    },
-                                    likeButtonState = LikeButtonState.Idle
-                                )
-                            }
-                        },
-
-                        onFailure = {
-                            _uiState.update { state ->
-                                state.copy(
-                                    likeButtonState = LikeButtonState.Idle
-                                )
-                            }
-
-                            sendOneTimeEvents(
-                                HomeFragmentEvents.OneTimeEvents.LikeError(
-                                    "Couldn't update like. Please try again."
-                                )
-                            )
-                        }
-                    )
-                }
-            }
-
-            is HomeFragmentEvents.OpenCommentBottomSheet -> {
-                sendOneTimeEvents(homeFragmentEvents)
-            }
-
-            is HomeFragmentEvents.ProfileButton -> {
-
-            }
-
-            is HomeFragmentEvents.FollowButton -> {
-                viewModelScope.launch {
-
-                    val targetUserId = homeFragmentEvents.targetUserId
-
-                    _uiState.update { state ->
-                        state.copy(
-                            followButtonState = FollowButtonState.IsLoading(targetUserId)
-                        )
-                    }
-
-                    try {
-                        followPostUseCase(targetUserId)
-                        //What is happening here is that
-                        //due to pagination, I was not using Flow and hence ombine() function again
-                        // So nobody is auto doing the dirty work again
-                        //Manually updated the isFollowing state for already loaded post.
-
-                        _uiState.update { state ->
-                            state.copy(
-                                posts = state.posts.map { post ->
-                                    if (post.userId == targetUserId) {
-                                        post.copy(isFollowing = true)
-                                    } else {
-                                        post
+                                        )
                                     }
-
-                                }
-                            )
-
-                        }
-                        _uiState.update { state ->
-                            state.copy(
-                                followButtonState = FollowButtonState.Following(targetUserId)
+                                },
+                                likeButtonState = LikeButtonState.Idle
                             )
                         }
-
-                    } catch (e: Exception) {
-
-                        _uiState.update { state ->
-                            state.copy(
-                                followButtonState = FollowButtonState.Error(targetUserId)
-                            )
-                        }
-                    }
-
-
-                }
-            }
-
-            is HomeFragmentEvents.UnFollowButton -> {
-                viewModelScope.launch {
-                    val targetUserId = homeFragmentEvents.targetUserId
-
-                    _uiState.update { state ->
-                        state.copy(
-                            posts = state.posts.map { post ->
-                                if (post.userId == targetUserId) {
-                                    post.copy(isFollowing = false)
-                                } else {
-                                    post
-                                }
-
-                            }
-                        )
-
-                    }
-                    _uiState.update { state ->
-                        state.copy(
-                            followButtonState = FollowButtonState.IsLoading(targetUserId)
+                    },
+                    onFailure = {
+                        _uiState.update { it.copy(likeButtonState = LikeButtonState.Idle) }
+                        sendOneTimeEvents(
+                            HomeFragmentEvents.OneTimeEvents.LikeError("Couldn't update like. Please try again.")
                         )
                     }
-                    try {
-                        unFollowUserUseCase(targetUserId)
-
-                        _uiState.update { state ->
-                            state.copy(
-                                followButtonState = FollowButtonState.Initial
-                            )
-                        }
-                    } catch (e: Exception) {
-                        _uiState.update { state ->
-                            state.copy(
-                                followButtonState = FollowButtonState.Error(targetUserId)
-                            )
-                        }
-                    }
-                }
+                )
+            } finally {
+                likeInProgress.remove(postId)
             }
+        }
+    }
 
-            is HomeFragmentEvents.ReadMoreReadLess -> {
+    // ═════════════════════════════════════════════════════════════════════
+    // 6. FOLLOWING AND UNFOLLOWING
+    // ═════════════════════════════════════════════════════════════════════
 
-            }
+    private fun onFollowClicked(targetUserId: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(followButtonState = FollowButtonState.IsLoading(targetUserId)) }
 
-            is HomeFragmentEvents.DeleteButton -> {
-                viewModelScope.launch {
-                    deletePostUseCase(homeFragmentEvents.post)
-                }
-            }
+            try {
+                followPostUseCase(targetUserId)
 
-            is HomeFragmentEvents.EditButton -> {
-                viewModelScope.launch {
-                    editPostUseCase(homeFragmentEvents.post)
-                }
-
-            }
-
-            is HomeFragmentEvents.ThreeVerticalButton -> {
-                sendOneTimeEvents(homeFragmentEvents)
-            }
-
-            is HomeFragmentEvents.GetPostFromLinkCall -> {
+                // Pagination means the posts are loaded once and not recombined with the follow list,
+                // so nobody updates the "Following" state of the posts already on screen.
+                // We do it by hand: every loaded post by this person.
                 _uiState.update { state ->
                     state.copy(
-                        loadPostFromLinkCallState = LoadPostFromLinkCallState.IsLoading
+                        posts = state.posts.map { post ->
+                            if (post.userId == targetUserId) post.copy(isFollowing = true) else post
+                        }
                     )
-
+                }
+                _uiState.update {
+                    it.copy(
+                        followButtonState = FollowButtonState.Following(
+                            targetUserId
+                        )
+                    )
                 }
 
-                viewModelScope.launch {
-                    try {
-                        getPostFromLinkCallUseCase(homeFragmentEvents.postId)
-                        _uiState.update { state ->
-                            state.copy(
-                                loadPostFromLinkCallState = LoadPostFromLinkCallState.Success(
-                                    homeFragmentEvents.postId
-                                )
-                            )
-                        }
-                    } catch (e: Exception) {
-                        when (e) {
-                            is GetPostFromLinkException -> {
-                                //e is an instance of GetPostFromLinkException, treat e as that type.
-                                when (e.error) {
-                                    GetPostFromLinkError.PostNotAvailable -> {
-                                        _uiState.update { state ->
-                                            state.copy(
-                                                loadPostFromLinkCallState = LoadPostFromLinkCallState.Error(
-                                                    GetPostFromLinkError.PostNotAvailable
-                                                )
-                                            )
+            } catch (e: Exception) {
+                _uiState.update { it.copy(followButtonState = FollowButtonState.Error(targetUserId)) }
+            }
+        }
+    }
 
-                                        }
-                                    }
-
-                                    GetPostFromLinkError.NetworkIssue -> {
-                                        _uiState.update { state ->
-                                            state.copy(
-                                                loadPostFromLinkCallState = LoadPostFromLinkCallState.Error(
-                                                    GetPostFromLinkError.NetworkIssue
-                                                )
-                                            )
-
-                                        }
-
-                                    }
-
-                                    GetPostFromLinkError.Unknown -> {
-                                        _uiState.update { state ->
-                                            state.copy(
-                                                loadPostFromLinkCallState = LoadPostFromLinkCallState.Error(
-                                                    GetPostFromLinkError.Unknown
-                                                )
-                                            )
-
-                                        }
-
-                                    }
-                                }
-                            }
-
-                        }
-
+    private fun onUnfollowClicked(targetUserId: String) {
+        viewModelScope.launch {
+            // The button flips straight away, before the server confirms
+            _uiState.update { state ->
+                state.copy(
+                    posts = state.posts.map { post ->
+                        if (post.userId == targetUserId) post.copy(isFollowing = false) else post
                     }
+                )
+            }
+            _uiState.update { it.copy(followButtonState = FollowButtonState.IsLoading(targetUserId)) }
 
+            try {
+                unFollowUserUseCase(targetUserId)
+                _uiState.update { it.copy(followButtonState = FollowButtonState.Initial) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The server still has the follow, so the flip was wrong: put the buttons back to what is TRUE
+                followingUserIds.value?.let { markFollowing(it) }
+                _uiState.update { it.copy(followButtonState = FollowButtonState.Error(targetUserId)) }
+            }
+        }
+    }
 
+    // The follow list in Firestore is the source of truth. Whenever it changes (a tap here, Discover, a profile,
+    // the Friend List, another phone), every post on screen is re-marked from it.
+    private fun observeFollowRelationship() {
+        viewModelScope.launch {
+            followingUserIds.filterNotNull().collect { following -> markFollowing(following) }
+        }
+    }
+
+    // Sets "Following" or "Follow" on every loaded post from the given list.
+    // A post that is already right is left as it is, so nothing is redrawn needlessly.
+    // Sets "Following" or "Follow" on every loaded post from the given list
+    private fun markFollowing(following: Set<String>) {
+        _uiState.update { state -> state.copy(posts = state.posts.withFollowState(following)) }
+    }
+
+    // ═════════════════════════════════════════════════════════════════════
+    // 7. OPENING A POST FROM A LINK OR A NOTIFICATION
+    // ═════════════════════════════════════════════════════════════════════
+
+    // The post is already in the list: just check it still exists on the server
+    private fun loadPostFromLink(postId: String) {
+        _uiState.update { it.copy(loadPostFromLinkCallState = LoadPostFromLinkCallState.IsLoading) }
+
+        viewModelScope.launch {
+            try {
+                getPostFromLinkCallUseCase(postId)
+                _uiState.update {
+                    it.copy(loadPostFromLinkCallState = LoadPostFromLinkCallState.Success(postId))
                 }
-
-
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The exception says which kind of problem it was; anything unexpected is "unknown"
+                val error = (e as? GetPostFromLinkException)?.error ?: GetPostFromLinkError.Unknown
+                _uiState.update {
+                    it.copy(loadPostFromLinkCallState = LoadPostFromLinkCallState.Error(error))
+                }
             }
-
-            else -> {}
-        }
-
-    }
-
-
-    // Load first 10 posts
-    private fun getInitialPaginatedPosts() {
-
-        _uiState.update { state ->
-            state.copy(
-                isInitialLoading = true
-            )
-        }
-        viewModelScope.launch {
-            val latestFollowingUserIds = followingUserIds.filterNotNull().first()
-
-            val initialPosts = getPostsUseCase()
-            val initialPostsWithFollowState = initialPosts.map { post ->
-                post.copy(
-                    isFollowing = latestFollowingUserIds.contains(post.userId)
-                )
-            }
-            _uiState.update { state ->
-                state.copy(
-                    posts = initialPostsWithFollowState,
-                    isInitialLoading = false,
-                    hasMorePosts = initialPosts.size == LIMIT_SIZE
-                )
-
-            }
-        }
-
-    }
-
-    //Load next 10 post as user scrolls
-    fun getNextPaginatedPosts() {
-
-        if (_uiState.value.isLoadingMore) return
-
-        viewModelScope.launch {
-
-            //progressBarPagination is made true here
-            _uiState.update { state ->
-                state.copy(
-                    isLoadingMore = true
-                )
-            }
-
-            loadNextPageSuspend()
         }
     }
 
-
-    //A funtion with shared responsibility btwn getNextPaginatedPosts() and checkAndGetPostFromLinkCallFromNextPaginatedState()
-    private suspend fun loadNextPageSuspend() {
-
-        val currentFollowingUserIds = followingUserIds.value ?: emptySet()
-
-        // get the nextPaginatedPost (remember limit is 10)
-        val receivedPosts = getPostsUseCase()
-
-
-        // transform the gotten paginatedPost to have a followState
-        val receivedPostsWithFollowState = receivedPosts.map { post ->
-            post.copy(
-                isFollowing = currentFollowingUserIds.contains(post.userId)
-            )
-        }
-
-        val currentPosts = _uiState.value.posts
-
-        val combinedPosts = currentPosts + receivedPostsWithFollowState
-
-
-        // update the post state
-        // in this case hasMorePost is used as a checkpoint
-        _uiState.update { state ->
-            state.copy(
-                posts = combinedPosts,
-                isLoadingMore = false,
-                hasMorePosts = receivedPosts.size == LIMIT_SIZE
-            )
-        }
-    }
-
+    // The post isn't in the list yet: load page after page until it appears, or until there are no more
     fun checkAndGetPostFromLinkCallFromNextPaginatedState(postId: String) {
-
         viewModelScope.launch {
-            // The while function only breaks when one of the if condition return true
-
             while (true) {
-
                 val currentPosts = _uiState.value.posts
 
-                // First check whether we already have the post
-                // For below you could map currentPosts to a list containing only ids of the post
-                // then you can use the contains scope function
-                // But any {} works well too and it shorter
+                // Found it
                 if (currentPosts.any { it.documentId == postId }) {
-
-                    _uiState.update { state ->
-                        state.copy(
-                            loadPostFromLinkCallState =
-                                LoadPostFromLinkCallState.Success(postId)
-                        )
+                    _uiState.update {
+                        it.copy(loadPostFromLinkCallState = LoadPostFromLinkCallState.Success(postId))
                     }
-
                     break
                 }
 
-                // No post found and no more pages
+                // Not found and no more pages
                 if (!_uiState.value.hasMorePosts) {
-
-                    _uiState.update { state ->
-                        state.copy(
+                    _uiState.update {
+                        it.copy(
                             loadPostFromLinkCallState =
-                                LoadPostFromLinkCallState.Error(
-                                    GetPostFromLinkError.PostNotAvailable
-                                )
+                                LoadPostFromLinkCallState.Error(GetPostFromLinkError.PostNotAvailable)
                         )
                     }
-
                     break
                 }
 
@@ -454,5 +338,188 @@ class HomeFragmentViewModel @Inject constructor(
                 loadNextPageSuspend()
             }
         }
+    }
+
+    // ═════════════════════════════════════════════════════════════════════
+    // 8. PAGINATION (10 posts at a time)
+    // ═════════════════════════════════════════════════════════════════════
+
+    // First page
+    // First page
+    private fun getInitialPaginatedPosts() {
+        _uiState.update { it.copy(isInitialLoading = true) }
+
+        viewModelScope.launch {
+            // Wait (briefly) until the follow list has loaded once, so the buttons don't flash the wrong state.
+            // The wait is ONLY for that: the value used below is read again after the posts arrive.
+            withTimeoutOrNull(FOLLOW_LIST_WAIT) { followingUserIds.filterNotNull().first() }
+
+            val initialPosts = getPostsUseCase()
+            registerPage(initialPosts)                    // start watching this page's numbers live
+
+            _uiState.update { state ->
+                state.copy(
+                    // The follow list is read NOW, inside the update, not before the fetch. If a newer list
+                    // arrived while the posts were downloading, it is used. If one arrives right after,
+                    // the live collector corrects it.
+                    posts = initialPosts.withFollowState(followingUserIds.value ?: emptySet()),
+                    isInitialLoading = false,
+                    hasMorePosts = initialPosts.size == LIMIT_SIZE
+                )
+            }
+        }
+    }
+
+    // Next page, as the user scrolls
+    fun getNextPaginatedPosts() {
+        if (_uiState.value.isLoadingMore) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingMore = true) }   // shows the pagination spinner
+            loadNextPageSuspend()
+        }
+    }
+
+    // Shared by getNextPaginatedPosts() and the "find a post from a link" loop
+    private suspend fun loadNextPageSuspend() {
+        val receivedPosts = getPostsUseCase()             // the next 10
+        registerPage(receivedPosts)                       // start watching this page's numbers live
+
+        _uiState.update { state ->
+            // The follow list is read NOW (after the fetch), inside the update
+            val following = followingUserIds.value ?: emptySet()
+            state.copy(
+                posts = state.posts + receivedPosts.withFollowState(following),
+                isLoadingMore = false,
+                // A full page means there may be more
+                hasMorePosts = receivedPosts.size == LIMIT_SIZE
+            )
+        }
+    }
+
+    // ═════════════════════════════════════════════════════════════════════
+    // 9. LIVE NUMBERS (likes, comments, edited text, deleted posts)
+    // ═════════════════════════════════════════════════════════════════════
+
+    // Called when a page is loaded, so that page starts being watched
+    private fun registerPage(posts: List<Post>) {
+        val ids = posts.map { it.documentId }
+        if (ids.isNotEmpty()) loadedPages.update { it + listOf(ids) }   // listOf(ids): append ONE page
+    }
+
+    // Is this post on a page that has a live listener right now? (the newest MAX_LIVE_PAGES pages)
+    private fun isLiveWatched(postId: String): Boolean =
+        loadedPages.value.takeLast(MAX_LIVE_PAGES).any { page -> postId in page }
+
+    // The Fragment runs this while Home is visible (it stops when Home leaves the screen).
+    // One listener per page, started for each NEW page only. Pages that are already being watched
+    // keep their listener, so scrolling to the next page doesn't re-read the earlier ones.
+    suspend fun observeLiveUpdates() {
+        channelFlow {
+            val running = mutableMapOf<List<String>, Job>()
+            loadedPages.collect { pages ->
+                val wanted = pages.takeLast(MAX_LIVE_PAGES)
+                // stop the listeners that fell out of the window
+                running.keys.filter { it !in wanted }.forEach { running.remove(it)?.cancel() }
+                // start the ones that are new
+                wanted.forEach { ids ->
+                    if (ids !in running) {
+                        running[ids] =
+                            launch { observePostUpdatesUseCase(ids).collect { send(it) } }
+                    }
+                }
+            }
+        }.collect { applyLiveUpdate(it) }
+    }
+
+    // Puts the server's numbers into the list the screen shows.
+    // Only the live fields change: the heart, the follow state and "expanded" stay as they are.
+    private fun applyLiveUpdate(update: PostLiveUpdate) {
+        val changes = update.changed.associateBy { it.postId }
+        val removed = update.removedIds.toSet()
+        if (changes.isEmpty() && removed.isEmpty()) return
+
+        _uiState.update { state ->
+            state.copy(
+                posts = state.posts
+                    .filter { it.documentId !in removed }          // deleted posts leave the feed
+                    .map { post ->
+                        changes[post.documentId]?.let { live ->
+                            post.copy(
+                                likeCount = live.likeCount,
+                                commentCount = live.commentCount,
+                                content = live.content,
+                                editedAt = live.editedAt
+                            )
+                        } ?: post
+                    }
+            )
+        }
+    }
+
+    private fun editPost(postId: String, newText: String) {
+        if (!editInProgress.add(postId)) return
+
+        viewModelScope.launch {
+            try {
+                editPostUseCase(postId, newText).fold(
+                    onSuccess = { savedText ->
+                        // Show it now. The live listener confirms it from the server a moment later.
+                        _uiState.update { state ->
+                            state.copy(
+                                posts = state.posts.map { post ->
+                                    if (post.documentId == postId) post.copy(
+                                        content = savedText,
+                                        editedAt = Timestamp.now()
+                                    )
+                                    else post
+                                }
+                            )
+                        }
+                    },
+                    onFailure = { reportPostFailure(it) }
+                )
+            } finally {
+                editInProgress.remove(postId)
+            }
+        }
+    }
+
+    private fun deletePost(postId: String) {
+        if (_uiState.value.isDeletingPost) return            // one at a time
+        _uiState.update { it.copy(isDeletingPost = true) }
+
+        viewModelScope.launch {
+            try {
+                deletePostUseCase(postId).fold(
+                    onSuccess = {
+                        // Off the screen now (the live listener would also report it, which is harmless)
+                        _uiState.update { state -> state.copy(posts = state.posts.filter { it.documentId != postId }) }
+                    },
+                    // The post stays in the feed, so the user can simply try again
+                    onFailure = { reportPostFailure(it) }
+                )
+            } finally {
+                _uiState.update { it.copy(isDeletingPost = false) }
+            }
+        }
+    }
+
+    private fun reportPostFailure(error: Throwable) {
+        val failure = (error as? PostException)?.failure ?: PostFailure.Unknown
+        sendOneTimeEvents(HomeFragmentEvents.OneTimeEvents.PostActionFailed(failure))
+    }
+
+    // The ONE place that sets "Following" / "Follow" on posts. Whoever calls it passes the CURRENT follow list.
+    private fun List<Post>.withFollowState(following: Set<String>): List<Post> =
+        map { post ->
+            val nowFollowing = post.userId != null && post.userId in following
+            if (post.isFollowing == nowFollowing) post else post.copy(isFollowing = nowFollowing)
+        }
+
+    private companion object {
+        // Only the newest pages are watched live. Older ones stay as loaded until the next refresh.
+        const val MAX_LIVE_PAGES = 5
+        val FOLLOW_LIST_WAIT = 5.seconds
     }
 }

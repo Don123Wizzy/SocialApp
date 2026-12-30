@@ -16,23 +16,34 @@
             app:argType="string"
             app:nullable="true" />
 
+        <!-- openComments: open the comment sheet once the post is found (default false) -->
+        <!-- commentId: the comment to highlight later (optional) -->
+        <argument
+            android:name="openComments"
+            app:argType="boolean"
+            android:defaultValue="false" />
+        <argument
+            android:name="commentId"
+            app:argType="string"
+            app:nullable="true" />
+
     </fragment>
 
     <action
-        android:id="@+id/HomeFragment_to_ContactFragment"
-        app:destination="@id/ContactFragment"/>
+        android:id="@+id/HomeFragment_to_ConversationFragment"
+        app:destination="@id/ConversationFragment"/>
 
 
 
     <fragment
-        android:id="@+id/ContactFragment"
-        android:name="com.example.socialapp.ChatFragment"
-        android:label="ContactFragment"
-        tool:layout="@layout/fragment_chat"/>
+        android:id="@+id/ConversationFragment"
+        android:name="com.example.socialapp.feature_socialApp.feature_conversations.presentation.ConversationFragmentScreen"
+        android:label="ConversationFragment"
+        tool:layout="@layout/fragment_conversation"/>
 
 
     <action
-        android:id="@+id/ContactFragment_to_SearchFragment"
+        android:id="@+id/ConversationFragment_to_SearchFragment"
         app:destination="@id/Search_fragment"/>
 
 

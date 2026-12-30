@@ -8,8 +8,8 @@
         />
 
     <item
-        android:id="@+id/messageTab"
-        android:title="message"
+        android:id="@+id/conversationsTab"
+        android:title="conversations"
         android:icon="@drawable/message_state"/>
 
     <item
