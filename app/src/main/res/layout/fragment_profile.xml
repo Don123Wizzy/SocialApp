@@ -64,7 +64,7 @@
                 <!-- Profile -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnProfile"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="0dp"
                     android:layout_height="58dp"
                     android:gravity="start|center_vertical"
@@ -84,7 +84,7 @@
                 <!-- Notification -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNotification"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="0dp"
                     android:layout_height="58dp"
                     android:gravity="start|center_vertical"
@@ -104,7 +104,7 @@
                 <!-- Friend List -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnFriendList"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="0dp"
                     android:layout_height="58dp"
                     android:gravity="start|center_vertical"
@@ -124,7 +124,7 @@
                 <!-- Settings -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSettings"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="0dp"
                     android:layout_height="58dp"
                     android:gravity="start|center_vertical"
@@ -144,7 +144,7 @@
                 <!-- Report -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnReportAnIssue"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="0dp"
                     android:layout_height="58dp"
                     android:gravity="start|center_vertical"
@@ -178,7 +178,7 @@
                 <!-- Logout Button -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnLogout"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="0dp"
                     android:layout_height="58dp"
                     android:gravity="start|center_vertical"

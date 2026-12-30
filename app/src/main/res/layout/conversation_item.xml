@@ -83,7 +83,7 @@
         android:minHeight="20dp"
         android:paddingHorizontal="6dp"
         android:text="2"
-        android:textColor="@android:color/white"
+        android:textColor="?attr/colorOnPrimary"
         android:textSize="11sp"
         android:textStyle="bold"
         android:visibility="gone"

@@ -113,6 +113,10 @@ class CreatePostScreen : AppCompatActivity() {
             viewModel.onEvents(CreatePostEvents.OneTime.ReselectGalleryImagePicker)
         }
 
+        binding.imCancel.setOnClickListener {
+            viewModel.onEvents(CreatePostEvents.OnUploadedPostImages(emptyList()))
+        }
+
 
         //viewModel emitting one time events
         lifecycleScope.launch {
@@ -143,8 +147,9 @@ class CreatePostScreen : AppCompatActivity() {
 //
                             }
 
+                            // Pencil: pick different images. The new ones replace the old ones.
                             is CreatePostEvents.OneTime.ReselectGalleryImagePicker -> {
-
+                                imageResultLauncher.launch("image/*")
                             }
 
                             is CreatePostEvents.OneTime.CloseCommentCreate -> {
@@ -190,6 +195,9 @@ class CreatePostScreen : AppCompatActivity() {
                             binding.etUserPostComment1.setText(state.ideaMessage)
                         }
                         binding.btnCommentPost.isEnabled = state.ideaMessage.isNotEmpty()
+                        val hasImages = state.uploadedPostImage.isNotEmpty()
+                        binding.imReEdit.visibility = if (hasImages) View.VISIBLE else View.GONE
+                        binding.imCancel.visibility = if (hasImages) View.VISIBLE else View.GONE
 
                         if (state.uploadedPostImage.isNotEmpty()){
                             calculatePostImageViewPagerHeight(state)

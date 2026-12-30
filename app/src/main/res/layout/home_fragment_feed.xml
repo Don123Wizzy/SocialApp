@@ -43,7 +43,7 @@
     <!-- Follow: small outlined pill, left of the "⋮" -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnFollow"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="wrap_content"
         android:layout_height="32dp"
         android:layout_marginEnd="4dp"

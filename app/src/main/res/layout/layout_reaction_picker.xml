@@ -63,7 +63,7 @@
         android:gravity="center"
         android:text="+"
         android:textSize="20sp"
-        android:textColor="#555555"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:background="@drawable/bg_emoji_more"
         android:clickable="true"
         android:focusable="true" />
