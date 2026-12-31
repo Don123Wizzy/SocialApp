@@ -16,6 +16,9 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
@@ -33,17 +36,40 @@ class OtherUserProfileRepositoryImpl @Inject constructor(
             ?: throw Exception()
 
     override suspend fun getPost(otherUserId: String): List<Post> {
+        val posts = fireStore.collection(FireStoreCollections.POSTS)
+            .whereEqualTo("userId", otherUserId)
+            .orderBy("timestamp", Query.Direction.DESCENDING)
+            .get().await()
+            .mapNotNull { doc ->
+                // The id is the document's name, not a field inside it.
+                // Without it a post can't be liked, opened or shared.
+                doc.toObject(Post::class.java)?.apply { documentId = doc.id }
+            }
+
+        val likedIds = getLikedPostIds(posts.map { it.documentId })
+        return posts.map { it.copy(liked = it.documentId in likedIds) }
+    }
+
+    // Which of these posts has the signed-in user liked? The same check Home uses.
+    private suspend fun getLikedPostIds(postIds: List<String>): Set<String> {
+        val uid = auth.currentUser?.uid ?: return emptySet()
+        if (postIds.isEmpty()) return emptySet()
 
         return try {
-            fireStore.collection(FireStoreCollections.POSTS)
-                .whereEqualTo("userId", otherUserId)
-                .orderBy("timestamp", Query.Direction.DESCENDING)
-                .get().await().mapNotNull { documents ->
-                    documents.toObject(Post::class.java)
-                }
-
-        } catch (e: Exception) {
+            coroutineScope {
+                postIds.map { id ->
+                    async {
+                        val exists = fireStore.collection(FireStoreCollections.POSTS).document(id)
+                            .collection(FireStoreSubCollections.LIKES).document(uid)
+                            .get().await().exists()
+                        id.takeIf { exists }
+                    }
+                }.awaitAll().filterNotNull().toSet()
+            }
+        } catch (e: CancellationException) {
             throw e
+        } catch (e: Exception) {
+            emptySet()      // the posts loaded fine; don't fail the page over hearts
         }
     }
 
@@ -70,7 +96,8 @@ class OtherUserProfileRepositoryImpl @Inject constructor(
 
             val comments = snapShot.mapNotNull { doc ->
                 // A comment that was deleted but still has replies is a blank placeholder. It isn't theirs to show.
-                if (doc.getTimestamp("deletedAt") != null) null else doc.toObject(CommentModel::class.java)
+                if (doc.getTimestamp("deletedAt") != null) null
+                else doc.toObject(CommentModel::class.java).apply { commentId = doc.id }
             }
             comments
         } catch (e: Exception) {

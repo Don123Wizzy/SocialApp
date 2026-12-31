@@ -43,7 +43,10 @@ class HomeFragmentAdapter(
 
     private val onReadMoreClick: (Post) -> Unit,
 
-    private val onFollowClick: (Post) -> Unit
+    private val onFollowClick: (Post) -> Unit,
+
+    // false on someone's profile: you are already looking at them
+    private val showFollowButton: Boolean = true
 ) :
     ListAdapter<Post, HomeFragmentAdapter.ReferenceToViewHolderViews>(diffCallback) {
 
@@ -203,7 +206,7 @@ class HomeFragmentAdapter(
             val isMine = post.userId != null && post.userId == currentUserId
             binding.ibThreeVerticalButton.isInvisible = !isMine
             // You can't follow yourself
-            binding.btnFollow.isInvisible = isMine
+            binding.btnFollow.isInvisible = isMine || !showFollowButton
 
             binding.btnFollow.setOnClickListener {
                 onFollowClick(post)

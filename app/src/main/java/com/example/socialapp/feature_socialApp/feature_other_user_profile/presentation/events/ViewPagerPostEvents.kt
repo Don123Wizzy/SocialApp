@@ -22,4 +22,6 @@ sealed class ViewPagerPostEvents {
     data class DeleteButton(val post: Post) : ViewPagerPostEvents()
 
     data class EditButton(val post: Post) : ViewPagerPostEvents()
+
+    object LikeFailed : ViewPagerPostEvents()
 }

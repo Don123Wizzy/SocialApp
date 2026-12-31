@@ -52,6 +52,7 @@ class OtherUserProfileScreen : AppCompatActivity() {
             insets
         }
         supportActionBar?.hide()
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
         val otherUserId = intent.getStringExtra(NavigationArgs.OTHER_USER_ID) ?: run {
             Toast.makeText(
