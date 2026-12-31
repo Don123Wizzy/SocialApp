@@ -56,7 +56,7 @@ class SearchAdapter(
 
         val diffUtil = object : DiffUtil.ItemCallback<Users>() {
             override fun areItemsTheSame(oldItem: Users, newItem: Users): Boolean {
-                return oldItem.name == newItem.name
+                return oldItem.userId == newItem.userId
             }
 
             override fun areContentsTheSame(

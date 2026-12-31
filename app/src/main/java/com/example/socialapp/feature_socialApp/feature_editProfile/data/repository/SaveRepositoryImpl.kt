@@ -21,6 +21,7 @@ class SaveRepositoryImpl @Inject constructor(
                 .document(uid).update(
                     mapOf(
                         "name" to fullName,
+                        "lowerCaseName" to fullName.trim().lowercase(),
                         "jobTitle" to jobTitle,
                         "bio" to shortBio
                     )
