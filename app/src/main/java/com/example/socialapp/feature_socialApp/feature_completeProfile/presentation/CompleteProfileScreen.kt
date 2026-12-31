@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.contentValuesOf
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -143,6 +144,10 @@ class CompleteProfileScreen : AppCompatActivity() {
                         if (binding.etBio.text.toString() != state.bio) {
                             binding.etBio.setText(state.bio)      // was etJobTitle
                         }
+
+                        binding.continueProgress.isVisible = state.isSaving
+                        binding.btnContinue.isEnabled = !state.isSaving
+                        binding.btnContinue.text = if (state.isSaving) "" else "Continue"
                     }
 
                 }

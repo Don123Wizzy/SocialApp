@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.contentValuesOf
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -114,7 +115,9 @@ class UserProfileScreen : AppCompatActivity() {
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
-
+                            is UserProfileEvents.PhotoUploadFailed -> {
+                                Toast.makeText(this@UserProfileScreen, userProfileEvents.errorMessage, Toast.LENGTH_SHORT).show()
+                            }
                             else -> {}
 
                         }
@@ -123,8 +126,14 @@ class UserProfileScreen : AppCompatActivity() {
                 }
                 launch {
                     viewModel.uiState.collect { userProfileState ->
-                        Glide.with(binding.root).load(userProfileState.uploadedUrl)
+                        Glide.with(binding.root)
+                            .load(userProfileState.profileImage ?: userProfileState.uploadedUrl)
                             .placeholder(R.drawable.ic_placeholder).into(binding.imProfileImage2)
+
+                        binding.photoProgress.isVisible = userProfileState.isUploadingPhoto
+                        binding.tvEditPicture.isEnabled = !userProfileState.isUploadingPhoto
+                        binding.tvEditPicture.text =
+                            if (userProfileState.isUploadingPhoto) "Uploading…" else "Edit photo"
                         binding.tvName.text = userProfileState.userName
                         binding.tvShortBio.text = userProfileState.bio
                         binding.tvJobTitle.text = userProfileState.jobTitle

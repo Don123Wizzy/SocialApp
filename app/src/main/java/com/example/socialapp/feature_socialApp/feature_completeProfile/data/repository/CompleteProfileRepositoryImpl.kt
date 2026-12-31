@@ -14,9 +14,11 @@ import com.example.socialapp.feature_socialApp.feature_completeProfile.domain.re
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 class CompleteProfileRepositoryImpl @Inject constructor(
     private val cloudinaryApi: CloudinaryApi,
@@ -58,8 +60,13 @@ class CompleteProfileRepositoryImpl @Inject constructor(
                 FireStoreUserFields.USER_ID to uid
             )
             uploadedProfileImageUrl?.let { updates[FireStoreUserFields.USER_PROFILE_IMAGE] = it }
-            userDocument.update(updates)
-                .await()
+            // A transaction needs the server, so with no internet it fails instead of waiting forever
+            withTimeout(15.seconds) {
+                firestore.runTransaction { tx ->
+                    tx.update(userDocument, updates)
+                    null
+                }.await()
+            }
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e("updateFireStore", "something went wrong!", e)

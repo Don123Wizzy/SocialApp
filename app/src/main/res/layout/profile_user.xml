@@ -33,6 +33,17 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
+        <ProgressBar
+            android:id="@+id/photoProgress"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:indeterminateTint="?attr/colorPrimary"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/imProfileImage2"
+            app:layout_constraintEnd_toEndOf="@id/imProfileImage2"
+            app:layout_constraintStart_toStartOf="@id/imProfileImage2"
+            app:layout_constraintTop_toTopOf="@id/imProfileImage2" />
+
         <!-- Edit photo -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/tvEditPicture"

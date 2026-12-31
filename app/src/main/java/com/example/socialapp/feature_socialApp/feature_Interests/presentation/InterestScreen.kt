@@ -174,7 +174,10 @@ class InterestScreen : AppCompatActivity() {
 
                             }
 
-                            Error.None -> {}
+                            Error.None -> {
+                                binding.errorLayout.visibility = View.GONE
+                                binding.mainContentLayout.visibility = View.VISIBLE
+                            }
 
 
                         }

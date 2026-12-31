@@ -42,75 +42,27 @@ class InterestViewModel @Inject constructor(
             }
 
             is InterestEvents.Continue -> {
-                _uiState.update { state ->
-                    state.copy(
-                        continueButtonState = ContinueButtonState.IsLoading
-                    )
+                if (_uiState.value.continueButtonState == ContinueButtonState.IsLoading) return
+                // Clearing the error brings the normal screen back, with its spinner
+                _uiState.update {
+                    it.copy(continueButtonState = ContinueButtonState.IsLoading, error = Error.None)
                 }
 
                 viewModelScope.launch {
                     try {
                         saveUserInterestsUseCase(_uiState.value.selectedInterest)
-
-                        _uiState.update { state ->
-                            state.copy(
-                                continueButtonState = ContinueButtonState.Success
+                        _uiState.update { it.copy(continueButtonState = ContinueButtonState.Success) }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        _uiState.update {
+                            it.copy(
+                                error = (e as? InterestException)?.error ?: Error.Unknown,
+                                continueButtonState = ContinueButtonState.Idle
                             )
                         }
-
-                    } catch (e: Exception) {
-                        when (e) {
-                            is InterestException -> {
-                                when (e.error) {
-                                    is Error.PermissionDenied -> {
-                                        _uiState.update { state ->
-                                            state.copy(
-                                                error = Error.PermissionDenied,
-                                                continueButtonState = ContinueButtonState.Idle
-
-                                            )
-                                        }
-
-                                    }
-
-                                    is Error.Network -> {
-                                        _uiState.update { state ->
-                                            state.copy(
-                                                error = Error.Network,
-                                                continueButtonState = ContinueButtonState.Idle
-                                            )
-                                        }
-                                    }
-
-                                    is Error.UserNotAuthenticated -> {
-                                        _uiState.update { state ->
-                                            state.copy(
-                                                error = Error.UserNotAuthenticated,
-                                                continueButtonState = ContinueButtonState.Idle
-                                            )
-                                        }
-
-                                    }
-
-                                    is Error.Unknown -> {
-                                        _uiState.update { state ->
-                                            state.copy(
-                                                error = Error.Unknown,
-                                                continueButtonState = ContinueButtonState.Idle
-                                            )
-                                        }
-                                    }
-                                    is Error.None -> {
-
-                                    }
-                                }
-                            }
-                        }
-
                     }
                 }
-
-
             }
 
             else -> {

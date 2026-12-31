@@ -51,35 +51,26 @@ class EditProfileViewModel @Inject constructor(
             }
 
             is EditProfileEvents.SaveButton -> {
-                val fullName = _uiState.value.fullName
-                val jobTitle = _uiState.value.jobTitle
-                val shortBio = _uiState.value.shortBio
+                if (_uiState.value.isSaving) return
+                _uiState.value = _uiState.value.copy(isSaving = true)
+
                 viewModelScope.launch {
-                    val result = saveEditUseCase(fullName, jobTitle, shortBio)
-                    result.fold(
+                    val state = _uiState.value
+                    saveEditUseCase(state.fullName, state.jobTitle, state.shortBio).fold(
                         onSuccess = {
+                            // isSaving stays true: the screen is about to close
                             sendOneTimeEvents(EditProfileEvents.FireStoreSavedProfileSuccessEvent("Profile Saved!"))
                         },
-                        onFailure = { exception ->
-                            when (exception) {
-                                is EditProfileException -> {
-                                    when (exception.error) {
-                                        EditProfileError.FireStoreSavedProfileFailed -> {
-                                            sendOneTimeEvents(
-                                                EditProfileEvents.FireStoreSavedProfileFailedEvent(
-                                                    "Couldn't save your profile. Please try again 😞"
-                                                )
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
+                        onFailure = {
+                            _uiState.value = _uiState.value.copy(isSaving = false)
+                            sendOneTimeEvents(
+                                EditProfileEvents.FireStoreSavedProfileFailedEvent(
+                                    "Couldn't save your profile. Please try again 😞"
+                                )
+                            )
                         }
                     )
                 }
-
-
             }
 
             else -> {}

@@ -21,7 +21,6 @@ import com.example.socialapp.feature_socialApp.feature_create_acct.presentation.
 import com.example.socialapp.feature_socialApp.feature_login.domain.model.AuthState
 import com.example.socialapp.feature_socialApp.feature_login.domain.model.LoginFailure
 import com.example.socialapp.feature_socialApp.feature_settings.presentation.DeleteAccountScreen
-import com.google.android.gms.auth.GoogleAuthException
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
@@ -131,13 +130,20 @@ class LoginScreen : AppCompatActivity() {
                         }
                         // While logging in: a spinner replaces the label, and the button can't be tapped again
                         binding.loginProgress.isVisible = state.isLoading
-                        binding.btnLogin.isEnabled = !state.isLoading
-                        binding.btnLogin.text = if (state.isLoading) "" else getString(R.string.login_button)
+                        val busy = state.isLoading || state.isGoogleLoading
+                        binding.btnLogin.isEnabled = !busy
+                        binding.btnSignInWithGoogle.isEnabled = !busy
+                        binding.googleProgress.isVisible = state.isGoogleLoading
+                        binding.btnSignInWithGoogle.text =
+                            if (state.isGoogleLoading) "" else "Sign in with Google"
+                        binding.btnLogin.text =
+                            if (state.isLoading) "" else getString(R.string.login_button)
 
                         // Someone who was already signed in when the app opened
                         when (state.authState) {
                             AuthState.Ready ->
                                 if (viewModel.isDeletionPending()) openDeletionResume() else navigateToMain()
+
                             AuthState.NeedsVerification -> openVerifyEmail()
                             AuthState.SignedOut, null -> {}   // stay here: this IS the login screen
                         }
@@ -167,13 +173,21 @@ class LoginScreen : AppCompatActivity() {
                                 val googleUriToUrl = oneTimeEvents.uri.toString()
                                 val intent =
                                     Intent(this@LoginScreen, CompleteProfileScreen::class.java)
-                                intent.putExtra("googleProfilePicture", oneTimeEvents.uri?.toString())
+                                intent.putExtra(
+                                    "googleProfilePicture",
+                                    oneTimeEvents.uri?.toString()
+                                )
                                 startActivity(intent)
                             }
 
                             is LoginEvents.OneTimeEvents.NavigateToMain -> {
                                 if (viewModel.isDeletionPending()) openDeletionResume()
-                                else startActivity(Intent(this@LoginScreen, MainActivity::class.java))
+                                else startActivity(
+                                    Intent(
+                                        this@LoginScreen,
+                                        MainActivity::class.java
+                                    )
+                                )
                             }
 
                             is LoginEvents.OneTimeEvents.CreateAcct -> {
@@ -181,10 +195,16 @@ class LoginScreen : AppCompatActivity() {
                                 startActivity(intent)
 
                             }
+
                             is LoginEvents.OneTimeEvents.NavigateToVerifyEmail -> openVerifyEmail()
 
                             is LoginEvents.OneTimeEvents.NavigateToCompleteProfile -> {
-                                startActivity(Intent(this@LoginScreen, CompleteProfileScreen::class.java))
+                                startActivity(
+                                    Intent(
+                                        this@LoginScreen,
+                                        CompleteProfileScreen::class.java
+                                    )
+                                )
                                 finish()
                             }
 

@@ -11,5 +11,6 @@ sealed class UserProfileEvents {
     object StartEditActivity : UserProfileEvents()
 
     data class UploadImage(var uri : Uri?) : UserProfileEvents()
+    data class PhotoUploadFailed(val errorMessage : String) : UserProfileEvents()
 
 }

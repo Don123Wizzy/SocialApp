@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -56,6 +57,10 @@ class EditProfileScreen : AppCompatActivity() {
                             binding.etProfile1.setText(it.shortBio)
                         }
 
+                        binding.saveProgress.isVisible = it.isSaving
+                        binding.btnSave.isEnabled = !it.isSaving
+                        binding.btnSave.text = if (it.isSaving) "" else "Save"
+
                     }
                 }
                 launch {
@@ -76,6 +81,7 @@ class EditProfileScreen : AppCompatActivity() {
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
+
                             else -> {}
                         }
 

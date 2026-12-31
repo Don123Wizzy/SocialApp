@@ -61,7 +61,7 @@ class LoginViewModel @Inject constructor(
 
     private fun signInWithEmail(email: String, password: String) {
         // Guard: a second tap while the first is running would send two logins
-        if (_state.value.isLoading) return
+        if (_state.value.isLoading || _state.value.isGoogleLoading) return
         _state.update { it.copy(isLoading = true) }
 
         viewModelScope.launch {
@@ -102,8 +102,13 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun signInWithGoogleToken(token: String?) {
+        if (_state.value.isLoading || _state.value.isGoogleLoading) return
+        _state.update { it.copy(isGoogleLoading = true) }
+
         viewModelScope.launch {
-            signInWithGoogle(token).fold(
+            val result = signInWithGoogle(token)
+            _state.update { it.copy(isGoogleLoading = false) }
+            result.fold(
                 onSuccess = { google ->
                     // New profile: set it up (the Google photo comes along). Returning user: straight in.
                     sendOneTimeEvents(

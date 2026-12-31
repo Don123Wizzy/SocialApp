@@ -56,14 +56,25 @@ class UserProfileViewModel @Inject constructor(
             }
 
             is UserProfileEvents.UploadImage -> {
-                val uri = events.uri
+                val uri = events.uri ?: return
+                if (_uiState.value.isUploadingPhoto) return
+                // Show the chosen photo straight away, while it uploads
+                _uiState.value = _uiState.value.copy(profileImage = uri, isUploadingPhoto = true)
+
                 viewModelScope.launch {
-                    uri?.let {
-                        editProfileImageUseCase(it)
+                    try {
+                        editProfileImageUseCase(uri)
+                        _uiState.value = _uiState.value.copy(isUploadingPhoto = false)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Go back to the old photo
+                        _uiState.value = _uiState.value.copy(profileImage = null, isUploadingPhoto = false)
+                        sendOneTimeEvents(
+                            UserProfileEvents.PhotoUploadFailed("Couldn't update your photo. Please try again.")
+                        )
                     }
                 }
-
-
             }
             else -> {}
 

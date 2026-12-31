@@ -7,6 +7,7 @@ data class UserProfileState (
     val userName : String? = null,
     val jobTitle : String = "",
     val bio : String = "",
-    val uploadedUrl : String? = null
+    val uploadedUrl : String? = null,
+    val isUploadingPhoto : Boolean = false
 
 )

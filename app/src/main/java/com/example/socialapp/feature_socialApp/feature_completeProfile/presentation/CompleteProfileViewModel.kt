@@ -49,12 +49,17 @@ class CompleteProfileViewModel @Inject constructor(
 
 
             is CompleteProfileEvents.Continue -> {
+
+                if (_uiState.value.isSaving) return                     // already saving: ignore this tap
+                _uiState.value = _uiState.value.copy(isSaving = true)
+
                 val jobTitle = _uiState.value.jobTitle
                 val bio = _uiState.value.bio
                 val selectedUri = _uiState.value.uri
                 viewModelScope.launch {
 
                     val result = completeProfileUseCase(jobTitle, bio, selectedUri)
+                    _uiState.value = _uiState.value.copy(isSaving = false)  // finished, whether it worked or not
                     result.fold(
                         onSuccess = {
                             sendOneTimeEvents(CompleteProfileEvents.Continue)

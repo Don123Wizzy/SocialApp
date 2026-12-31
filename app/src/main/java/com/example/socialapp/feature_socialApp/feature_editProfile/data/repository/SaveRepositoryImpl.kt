@@ -6,7 +6,10 @@ import com.example.socialapp.feature_socialApp.feature_editProfile.domain.error.
 import com.example.socialapp.feature_socialApp.feature_editProfile.domain.repository.SaveRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 class SaveRepositoryImpl @Inject constructor(
     val fireStore: FirebaseFirestore,
@@ -17,15 +20,21 @@ class SaveRepositoryImpl @Inject constructor(
     ): Result<Unit> {
         val uid = auth.currentUser?.uid ?: return Result.failure(Exception("Unauthorized User"))
         return try {
-            fireStore.collection(FireStoreCollections.USERS)
-                .document(uid).update(
-                    mapOf(
-                        "name" to fullName,
-                        "lowerCaseName" to fullName.trim().lowercase(),
-                        "jobTitle" to jobTitle,
-                        "bio" to shortBio
+            val ref = fireStore.collection(FireStoreCollections.USERS).document(uid)
+            withTimeout(15.seconds) {
+                fireStore.runTransaction { tx ->
+                    tx.update(
+                        ref,
+                        mapOf(
+                            "name" to fullName,
+                            "lowerCaseName" to fullName.trim().lowercase(),
+                            "jobTitle" to jobTitle,
+                            "bio" to shortBio
+                        )
                     )
-                )
+                    null
+                }.await()
+            }
             Result.success(Unit)
 
         } catch (e : Exception) {

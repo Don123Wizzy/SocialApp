@@ -5,5 +5,6 @@ import android.net.Uri
 data class CompleteProfileState(
     val uri : Uri? = null,
     val jobTitle : String = "",
-    val bio : String = ""
+    val bio : String = "",
+    val isSaving : Boolean = false
 )
