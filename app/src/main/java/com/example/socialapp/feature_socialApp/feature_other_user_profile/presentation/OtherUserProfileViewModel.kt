@@ -2,6 +2,7 @@ package com.example.socialapp.feature_socialApp.feature_other_user_profile.prese
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.socialapp.feature_socialApp.feature_communication.domain.use_case.GetCurrentUserIdUseCase
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.domain.error.OtherUserProfileError
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.domain.error.OtherUserProfileException
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.domain.use_case.FollowUseCase
@@ -30,8 +31,12 @@ class OtherUserProfileViewModel @Inject constructor(
     private val getOtherUserMetaDataUseCase: GetOtherUserMetaDataUseCase,
     private val getCurrentUserFollowingIds: GetCurrentUserFollowingIds,
     private val followUseCase: FollowUseCase,
-    private val unFollowUseCase: UnFollowUseCase
+    private val unFollowUseCase: UnFollowUseCase,
+    private val getCurrentUserIdUseCase: GetCurrentUserIdUseCase
 ) : ViewModel() {
+
+    // True when you opened your own profile from one of your posts
+    fun isMyProfile(userId: String): Boolean = userId == getCurrentUserIdUseCase()
 
     private val _events = Channel<OtherUserProfileEvents>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()

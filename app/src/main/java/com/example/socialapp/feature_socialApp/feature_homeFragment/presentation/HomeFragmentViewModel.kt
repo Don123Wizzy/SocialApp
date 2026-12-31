@@ -130,6 +130,7 @@ class HomeFragmentViewModel @Inject constructor(
             // Things only the Fragment can do (open a screen, show a menu): hand them straight back
             is HomeFragmentEvents.FloatingActionButton,
             is HomeFragmentEvents.OpenCommentBottomSheet,
+            is HomeFragmentEvents.ProfileButton,
             is HomeFragmentEvents.ThreeVerticalButton -> sendOneTimeEvents(homeFragmentEvents)
 
             is HomeFragmentEvents.LikeButton -> onLikeClicked(homeFragmentEvents.post)
@@ -146,7 +147,6 @@ class HomeFragmentViewModel @Inject constructor(
             is HomeFragmentEvents.DeletePostConfirmed -> deletePost(homeFragmentEvents.postId)
 
             // Not handled here (yet)
-            is HomeFragmentEvents.ProfileButton,
             is HomeFragmentEvents.ReadMoreReadLess -> Unit
             is HomeFragmentEvents.RefreshFeed -> refreshFeed()
 

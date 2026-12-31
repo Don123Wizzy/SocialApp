@@ -66,6 +66,11 @@ class OtherUserProfileScreen : AppCompatActivity() {
             return
         }
 
+        // You can't follow or message yourself
+        val isMyProfile = viewModel.isMyProfile(otherUserId)
+        binding.followButtonContainer.isVisible = !isMyProfile
+        binding.btnMessage.isVisible = !isMyProfile
+
         viewModel.getOtherUserMetaData(otherUserId)
         viewModel.determineMessageButtonState(otherUserId)
 

@@ -38,6 +38,7 @@ import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.model.PostRules
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LoadPostFromLinkCallState
 import com.example.socialapp.feature_socialApp.feature_notification.presentation.NotificationScreen
+import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.OtherUserProfileScreen
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -178,13 +179,7 @@ class HomeFragmentScreen : Fragment() {
         }
 
 
-        binding.ivHeaderProfile.setOnClickListener {
-            // Same navigation as tapping the Profile tab
-            findNavController().navigate(R.id.ProfileFragment, null, navOptions {
-                popUpTo(R.id.HomeFragment) { inclusive = false }
-                launchSingleTop = true
-            })
-        }
+        binding.ivHeaderProfile.setOnClickListener { openMyProfile() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -208,6 +203,8 @@ class HomeFragmentScreen : Fragment() {
                                     Intent(requireActivity(), CreatePostScreen::class.java)
                                 startActivity(intent)
                             }
+
+                            is HomeFragmentEvents.ProfileButton -> openProfile(homeFragmentEvents.userId)
 
                             is HomeFragmentEvents.OpenCommentBottomSheet -> {
                                 val commentBottomSheetScreen = CommentBottomSheetScreen()
@@ -408,6 +405,24 @@ class HomeFragmentScreen : Fragment() {
 
             }
         }
+    }
+
+    // Tapping the picture or name on a post: always the other user profile screen
+    private fun openProfile(userId: String?) {
+        if (userId == null) return
+
+        startActivity(
+            Intent(requireContext(), OtherUserProfileScreen::class.java)
+                .putExtra(NavigationArgs.OTHER_USER_ID, userId)
+        )
+    }
+
+    // Same navigation as tapping the Profile tab
+    private fun openMyProfile() {
+        findNavController().navigate(R.id.ProfileFragment, null, navOptions {
+            popUpTo(R.id.HomeFragment) { inclusive = false }
+            launchSingleTop = true
+        })
     }
 
     private fun showPopUpMenu(post: Post, anchorView: View) {

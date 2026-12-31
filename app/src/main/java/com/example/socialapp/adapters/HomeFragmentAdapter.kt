@@ -144,6 +144,10 @@ class HomeFragmentAdapter(
                 onProfileClick(post)
             }
 
+            binding.tvContentProfileName.setOnClickListener {
+                onProfileClick(post)
+            }
+
             binding.tvContentContent.text = post.content
 
             binding.tvReadMore.text = if (post.isExpanded) "read less" else "read more"
