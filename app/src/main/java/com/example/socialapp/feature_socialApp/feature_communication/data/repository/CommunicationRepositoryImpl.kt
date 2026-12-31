@@ -334,6 +334,7 @@ private fun Message.toFirestoreMap(senderId: String): Map<String, Any?> = mapOf(
     "mediaItems" to mediaItems.map { mapOf("url" to it.url, "type" to it.type.name) },
     "replyToMessageId" to replyToMessageId,
     "replyToMessageText" to replyToMessageText,
+    "isForwarded" to isForwarded,
     "replyToSenderId" to replyToSenderId
 )
 
@@ -353,7 +354,9 @@ private fun DocumentSnapshot.toMessage(): Message = Message(
     mediaItems = parseMediaItems(get("mediaItems")),
     replyToMessageId = getString("replyToMessageId"),
     replyToMessageText = getString("replyToMessageText"),
+    isForwarded = getBoolean("isForwarded") ?: false,
     replyToSenderId = getString("replyToSenderId")
+
 )
 
 /** Skips any malformed entry instead of crashing the whole chat. */

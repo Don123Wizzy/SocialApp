@@ -31,6 +31,19 @@
             android:paddingEnd="14dp"
             android:paddingBottom="8dp">
 
+            <!-- Forwarded label -->
+            <TextView
+                android:id="@+id/forwardedLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:alpha="0.75"
+                android:text="↪ Forwarded"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="11sp"
+                android:textStyle="italic"
+                android:visibility="gone" />
+
             <!-- Reply preview -->
             <LinearLayout
                 android:id="@+id/replyPreview"
@@ -58,11 +71,11 @@
                     android:id="@+id/replyMessageText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:alpha="0.75"
                     android:ellipsize="end"
                     android:maxLines="2"
                     android:text="Original message"
                     android:textColor="?attr/colorOnPrimary"
-                    android:alpha="0.75"
                     android:textSize="12sp" />
 
             </LinearLayout>
@@ -171,8 +184,8 @@
         android:id="@+id/messageReactions"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="12dp"
         android:layout_marginTop="-8dp"
+        android:layout_marginEnd="12dp"
         android:background="@drawable/bg_reaction_picker"
         android:paddingHorizontal="8dp"
         android:paddingVertical="3dp"

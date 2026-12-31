@@ -17,4 +17,8 @@
         android:id="@+id/menu_react"
         android:title="React" />
 
+    <item
+        android:id="@+id/menu_forward"
+        android:title="Forward" />
+
 </menu>

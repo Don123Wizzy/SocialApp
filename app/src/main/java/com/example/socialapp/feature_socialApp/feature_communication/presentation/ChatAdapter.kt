@@ -62,6 +62,7 @@ class ChatAdapter(
 
         fun bind(message: Message, mediaUploadItems: List<MediaUploadItem>) {
             boundMessage = message
+            bindForwardedLabel(binding.forwardedLabel, message)
             boundUploads = mediaUploadItems
 
             bindMedia(
@@ -99,6 +100,8 @@ class ChatAdapter(
                 binding.replyMessageText,
                 message
             )
+
+
         }
 
         private fun bindDeleted() {
@@ -186,6 +189,7 @@ class ChatAdapter(
         // Received media is always remote, so there is no upload tracking here.
         fun bind(message: Message) {
             boundMessage = message
+            bindForwardedLabel(binding.forwardedLabel, message)
             bindMedia(
                 binding.messageMediaRecyclerView,
                 mediaAdapter,
@@ -327,9 +331,9 @@ class ChatAdapter(
         }
 
         // Pull the grid out to the bubble's edges.
-        val hasReply = message.replyToMessageId != null
+        val hasContentAbove = message.replyToMessageId != null || message.isForwarded
         val lp = recyclerView.layoutParams as LinearLayout.LayoutParams
-        lp.setMargins(-dp(14), if (hasReply) 0 else -dp(10), -dp(14), dp(6))
+        lp.setMargins(-dp(14), if (hasContentAbove) 0 else -dp(10), -dp(14), dp(6))
         recyclerView.layoutParams = lp
         recyclerView.visibility = View.VISIBLE
 
@@ -381,6 +385,11 @@ class ChatAdapter(
             if (message.replyToSenderId == currentUserId) "You" else otherUserName
         replyMessageText.text = message.replyToMessageText ?: "Message unavailable"
         replyPreview.visibility = View.VISIBLE
+    }
+
+    private fun bindForwardedLabel(label: View, message: Message) {
+        val isDeleted = message.isDeleted || message.status == MessageStatus.DELETED
+        label.visibility = if (message.isForwarded && !isDeleted) View.VISIBLE else View.GONE
     }
 
     companion object {

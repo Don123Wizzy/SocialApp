@@ -31,6 +31,19 @@
             android:paddingEnd="14dp"
             android:paddingBottom="7dp">
 
+            <!-- Forwarded label -->
+            <TextView
+                android:id="@+id/forwardedLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="↪ Forwarded"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="11sp"
+                android:textStyle="italic"
+                android:visibility="gone" />
+
+            <!-- Reply preview -->
             <LinearLayout
                 android:id="@+id/replyPreview"
                 android:layout_width="match_parent"

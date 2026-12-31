@@ -11,6 +11,7 @@ data class Message(
     val status: MessageStatus = MessageStatus.SENT,
     val isDeleted: Boolean = false,
     val isEdited: Boolean = false,
+    val isForwarded: Boolean = false,
     val messageFailureType: MessageFailureType = MessageFailureType.NONE,
     val reactions: List<MessageReaction> = emptyList(),
 

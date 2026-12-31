@@ -436,6 +436,11 @@ class ChatActivity : AppCompatActivity() {
                         true
                     }
 
+                    R.id.menu_forward -> {
+                        showForwardSheet(message)
+                        true
+                    }
+
                     R.id.menu_edit -> {
                         viewModel.startEditing(message)
                         true
@@ -456,6 +461,18 @@ class ChatActivity : AppCompatActivity() {
             }
             show()
         }
+    }
+
+    private fun showForwardSheet(message: Message) {
+        val hasContent = message.text.isNotBlank() || message.mediaItems.isNotEmpty()
+
+        if (message.status != MessageStatus.SENT || message.isDeleted || !hasContent) {
+            Toast.makeText(this, "This message can't be forwarded yet", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        ForwardBottomSheet.newInstance(message)
+            .show(supportFragmentManager, ForwardBottomSheet.TAG)
     }
 
     private fun showReaction(message: Message, anchorView: View) {
