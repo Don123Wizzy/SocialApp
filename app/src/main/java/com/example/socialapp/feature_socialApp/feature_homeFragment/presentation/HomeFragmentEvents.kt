@@ -21,9 +21,14 @@ sealed class HomeFragmentEvents {
 
     data class GetPostFromLinkCall(val postId: String) : HomeFragmentEvents()
 
+    object RefreshFeed : HomeFragmentEvents()
+
     sealed class OneTimeEvents : HomeFragmentEvents() {
         data class LikeError(val errorMessage: String) : OneTimeEvents()
         data class PostActionFailed(val failure: PostFailure) : OneTimeEvents()
+
+        data class FeedRefreshed(val newPosts: Int) : OneTimeEvents()
+        object RefreshFailed : OneTimeEvents()
     }
 
 

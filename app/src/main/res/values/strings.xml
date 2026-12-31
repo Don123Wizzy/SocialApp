@@ -319,6 +319,20 @@
 
 
 
+    <!-- SWIPE REFRESH ON THE HOME FRAGMENT -->
+    <string name="feed_end_title">You\'re all caught up</string>
+    <string name="feed_end_button">See new posts</string>
+    <string name="feed_end_checking">Checking…</string>
+    <string name="feed_up_to_date">You\'re up to date</string>
+    <string name="feed_many_new_posts">10+ new posts</string>
+    <string name="feed_refresh_failed">Couldn\'t refresh. Check your connection and try again.</string>
+    <plurals name="feed_new_posts">
+        <item quantity="one">%d new post</item>
+        <item quantity="other">%d new posts</item>
+    </plurals>
+
+
+
 
 
 

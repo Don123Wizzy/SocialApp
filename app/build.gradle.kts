@@ -58,6 +58,7 @@ dependencies {
     implementation("com.cloudinary:cloudinary-android:3.1.1")
     implementation("androidx.datastore:datastore-preferences:1.1.0")
     implementation("androidx.emoji2:emoji2-emojipicker:1.7.0")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.firebase.crashlytics.buildtools)
     implementation(libs.okhttp)

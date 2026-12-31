@@ -2,7 +2,6 @@ package com.example.socialapp.feature_socialApp.feature_homeFragment.presentatio
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
@@ -33,16 +34,15 @@ import com.example.socialapp.feature_socialApp.config.NavigationArgs
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.presentation.CommentBottomSheetScreen
 import com.example.socialapp.feature_socialApp.feature_createPost.presentation.CreatePostScreen
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkError
+import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.PostFailure
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.model.PostRules
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LoadPostFromLinkCallState
 import com.example.socialapp.feature_socialApp.feature_notification.presentation.NotificationScreen
-import com.example.socialapp.feature_socialApp.feature_notification.presentation.NotificationScreenViewModel
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import androidx.core.widget.addTextChangedListener
-import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.PostFailure
-import com.google.android.material.snackbar.Snackbar
 
 @AndroidEntryPoint
 class HomeFragmentScreen : Fragment() {
@@ -51,10 +51,12 @@ class HomeFragmentScreen : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: HomeFragmentViewModel by viewModels()
     private lateinit var homeFragmentAdapter: HomeFragmentAdapter
+
+    private lateinit var feedFooterAdapter: FeedFooterAdapter
     private var isBottomNavVisible = true
 
-    private lateinit var layoutManager : LinearLayoutManager
-    private lateinit var postIdToScroll : String
+    private lateinit var layoutManager: LinearLayoutManager
+    private lateinit var postIdToScroll: String
 
     private var commentsToOpenForPostId: String? = null
 
@@ -149,14 +151,18 @@ class HomeFragmentScreen : Fragment() {
         layoutManager = LinearLayoutManager(requireContext())
 
         binding.rvRecyclerView.layoutManager = layoutManager
-        binding.rvRecyclerView.adapter = homeFragmentAdapter
+        feedFooterAdapter = FeedFooterAdapter { viewModel.onEvents(HomeFragmentEvents.RefreshFeed) }
+        // Joins the two: all the posts first, then the footer
+        binding.rvRecyclerView.adapter = ConcatAdapter(homeFragmentAdapter, feedFooterAdapter)
+        setUpPullToRefresh()
         // Home feed adapter spacing initialization
         val decoration =
             ColouredSpace(space = resources.getDimensionPixelSize(R.dimen.recycler_spacing))
         binding.rvRecyclerView.addItemDecoration(decoration)
 
         // A live count change shouldn't make the whole row fade out and back in
-        (binding.rvRecyclerView.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+        (binding.rvRecyclerView.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations =
+            false
 
         setupBottomNavScrollListener()
         setUpNextPaginationPageListener()
@@ -215,9 +221,12 @@ class HomeFragmentScreen : Fragment() {
                                     "CommentBottomSheet"
                                 )
                             }
+
                             is HomeFragmentEvents.OneTimeEvents.LikeError -> {
-                                Toast.makeText(requireContext(),homeFragmentEvents.errorMessage,
-                                    Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    requireContext(), homeFragmentEvents.errorMessage,
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
 
                             is HomeFragmentEvents.OneTimeEvents.PostActionFailed -> {
@@ -231,6 +240,31 @@ class HomeFragmentScreen : Fragment() {
                                 }
                                 Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
                             }
+
+                            is HomeFragmentEvents.OneTimeEvents.FeedRefreshed -> {
+                                // Go to the top once the new list is really on screen
+                                homeFragmentAdapter.submitList(viewModel.uiState.value.posts) {
+                                    _binding?.rvRecyclerView?.scrollToPosition(0)
+                                }
+                                (activity as? BottomNavController)?.showBottomNav()
+                                isBottomNavVisible = true
+
+                                val count = homeFragmentEvents.newPosts
+                                showFeedMessage(
+                                    when {
+                                        count == 0 -> getString(R.string.feed_up_to_date)
+                                        count >= 10 -> getString(R.string.feed_many_new_posts)
+                                        else -> resources.getQuantityString(
+                                            R.plurals.feed_new_posts,
+                                            count,
+                                            count
+                                        )
+                                    }
+                                )
+                            }
+
+                            is HomeFragmentEvents.OneTimeEvents.RefreshFailed ->
+                                showFeedMessage(getString(R.string.feed_refresh_failed))
 
                             else -> {}
                         }
@@ -255,8 +289,8 @@ class HomeFragmentScreen : Fragment() {
                         binding.progressBarPagination.isVisible = homeFragmentState.isLoadingMore
 
                         val result = homeFragmentState.loadPostFromLinkCallState
-                        when(result){
-                            LoadPostFromLinkCallState.Initial ->{}
+                        when (result) {
+                            LoadPostFromLinkCallState.Initial -> {}
                             LoadPostFromLinkCallState.IsLoading -> {
                                 binding.rvRecyclerView.visibility = View.GONE
                                 binding.btnFAB.visibility = View.GONE
@@ -267,6 +301,7 @@ class HomeFragmentScreen : Fragment() {
                                 binding.layoutUnknownError.visibility = View.GONE
 
                             }
+
                             is LoadPostFromLinkCallState.Success -> {
                                 binding.rvRecyclerView.visibility = View.VISIBLE
                                 binding.btnFAB.visibility = View.GONE
@@ -280,13 +315,18 @@ class HomeFragmentScreen : Fragment() {
 
                                 if (commentsToOpenForPostId == result.postId) {
                                     commentsToOpenForPostId = null
-                                    showCommentSheet(result.postId, commentToHighlightId)   // now passes the comment id
-                                    commentToHighlightId = null                             // use it only once
+                                    showCommentSheet(
+                                        result.postId,
+                                        commentToHighlightId
+                                    )   // now passes the comment id
+                                    commentToHighlightId =
+                                        null                             // use it only once
                                 }
 
 
                                 homeFragmentAdapter.submitList(homeFragmentState.posts) {
-                                    val position = homeFragmentState.posts.indexOfFirst { it.documentId == postIdToScroll }
+                                    val position =
+                                        homeFragmentState.posts.indexOfFirst { it.documentId == postIdToScroll }
 
                                     if (position != -1) {
                                         binding.rvRecyclerView.scrollToPosition(position)
@@ -294,38 +334,40 @@ class HomeFragmentScreen : Fragment() {
                                 }
 
                             }
+
                             is LoadPostFromLinkCallState.Error -> {
-                               when(result.error){
-                                   GetPostFromLinkError.PostNotAvailable -> {
-                                       binding.rvRecyclerView.visibility = View.GONE
-                                       binding.btnFAB.visibility = View.GONE
-                                       binding.progressBarPagination.visibility = View.GONE
-                                       binding.progressBarInitial.visibility = View.GONE
-                                       binding.layoutPostUnavailable.visibility = View.VISIBLE
-                                       binding.layoutLoadError.visibility = View.GONE
+                                when (result.error) {
+                                    GetPostFromLinkError.PostNotAvailable -> {
+                                        binding.rvRecyclerView.visibility = View.GONE
+                                        binding.btnFAB.visibility = View.GONE
+                                        binding.progressBarPagination.visibility = View.GONE
+                                        binding.progressBarInitial.visibility = View.GONE
+                                        binding.layoutPostUnavailable.visibility = View.VISIBLE
+                                        binding.layoutLoadError.visibility = View.GONE
 
-                                   }
-                                   GetPostFromLinkError.NetworkIssue -> {
-                                       binding.rvRecyclerView.visibility = View.GONE
-                                       binding.btnFAB.visibility = View.GONE
-                                       binding.progressBarPagination.visibility = View.GONE
-                                       binding.progressBarInitial.visibility = View.GONE
-                                       binding.layoutPostUnavailable.visibility = View.GONE
-                                       binding.layoutLoadError.visibility = View.VISIBLE
-                                   }
+                                    }
+
+                                    GetPostFromLinkError.NetworkIssue -> {
+                                        binding.rvRecyclerView.visibility = View.GONE
+                                        binding.btnFAB.visibility = View.GONE
+                                        binding.progressBarPagination.visibility = View.GONE
+                                        binding.progressBarInitial.visibility = View.GONE
+                                        binding.layoutPostUnavailable.visibility = View.GONE
+                                        binding.layoutLoadError.visibility = View.VISIBLE
+                                    }
 
 
-                                   GetPostFromLinkError.Unknown -> {
-                                       binding.rvRecyclerView.visibility = View.GONE
-                                       binding.btnFAB.visibility = View.GONE
-                                       binding.progressBarPagination.visibility = View.GONE
-                                       binding.progressBarInitial.visibility = View.GONE
-                                       binding.layoutPostUnavailable.visibility = View.GONE
-                                       binding.layoutLoadError.visibility = View.GONE
-                                       binding.layoutUnknownError.visibility = View.VISIBLE
+                                    GetPostFromLinkError.Unknown -> {
+                                        binding.rvRecyclerView.visibility = View.GONE
+                                        binding.btnFAB.visibility = View.GONE
+                                        binding.progressBarPagination.visibility = View.GONE
+                                        binding.progressBarInitial.visibility = View.GONE
+                                        binding.layoutPostUnavailable.visibility = View.GONE
+                                        binding.layoutLoadError.visibility = View.GONE
+                                        binding.layoutUnknownError.visibility = View.VISIBLE
 
-                                   }
-                               }
+                                    }
+                                }
                             }
                         }
 
@@ -342,6 +384,16 @@ class HomeFragmentScreen : Fragment() {
                         binding.layoutEmptyFeed.isVisible = !homeFragmentState.isInitialLoading
                                 && homeFragmentState.posts.isEmpty()
                                 && homeFragmentState.loadPostFromLinkCallState == LoadPostFromLinkCallState.Initial
+
+
+                        binding.swipeRefresh.isRefreshing = homeFragmentState.isRefreshing
+                        // No pulling while the first load or an error screen is showing
+                        binding.swipeRefresh.isEnabled = binding.rvRecyclerView.isVisible
+
+                        feedFooterAdapter.update(
+                            show = !homeFragmentState.hasMorePosts && homeFragmentState.posts.isNotEmpty(),
+                            checking = homeFragmentState.isRefreshing
+                        )
 
                     }
                 }
@@ -363,14 +415,21 @@ class HomeFragmentScreen : Fragment() {
             inflate(R.menu.pop_menu)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-                    R.id.menu_edit -> { showEditPostDialog(post); true }
-                    R.id.menu_delete -> { showDeletePostDialog(post); true }
+                    R.id.menu_edit -> {
+                        showEditPostDialog(post); true
+                    }
+
+                    R.id.menu_delete -> {
+                        showDeletePostDialog(post); true
+                    }
+
                     else -> false
                 }
             }
             show()
         }
     }
+
     // The text only. The images stay as they are. Uses the same box as the comment editor.
     private fun showEditPostDialog(post: Post) {
         val original = PostRules.normalize(post.content)
@@ -382,7 +441,10 @@ class HomeFragmentScreen : Fragment() {
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.post_edit_title)
             .setView(form.root)
-            .setPositiveButton(R.string.post_save, null)    // the real click is set below, so we control when it closes
+            .setPositiveButton(
+                R.string.post_save,
+                null
+            )    // the real click is set below, so we control when it closes
             .setNegativeButton(android.R.string.cancel, null)
             .create()
 
@@ -392,13 +454,19 @@ class HomeFragmentScreen : Fragment() {
             // Save works only for a real change: not empty, not too long, not the same text
             fun refresh() {
                 val text = PostRules.normalize(form.etEditComment.text.toString())
-                save.isEnabled = text.isNotEmpty() && text.length <= PostRules.MAX_LENGTH && text != original
+                save.isEnabled =
+                    text.isNotEmpty() && text.length <= PostRules.MAX_LENGTH && text != original
             }
             refresh()
             form.etEditComment.addTextChangedListener { refresh() }
 
             save.setOnClickListener {
-                viewModel.onEvents(HomeFragmentEvents.EditPostSubmitted(post.documentId, form.etEditComment.text.toString()))
+                viewModel.onEvents(
+                    HomeFragmentEvents.EditPostSubmitted(
+                        post.documentId,
+                        form.etEditComment.text.toString()
+                    )
+                )
                 dialog.dismiss()
             }
         }
@@ -436,6 +504,32 @@ class HomeFragmentScreen : Fragment() {
         fun showBottomNav()
     }
 
+    private fun setUpPullToRefresh() {
+        binding.swipeRefresh.apply {
+            // The header covers the top of the list, so the spinner has to come out from under it
+            val header = binding.homeHeader.layoutParams.height
+            val pullDistance = (64 * resources.displayMetrics.density).toInt()
+            setProgressViewOffset(false, header - progressCircleDiameter, header + pullDistance)
+
+            setColorSchemeColors(
+                MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary)
+            )
+            setProgressBackgroundColorSchemeColor(
+                MaterialColors.getColor(
+                    this,
+                    com.google.android.material.R.attr.colorSurfaceContainerHigh
+                )
+            )
+            setOnRefreshListener { viewModel.onEvents(HomeFragmentEvents.RefreshFeed) }
+        }
+    }
+
+    private fun showFeedMessage(message: String) {
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).apply {
+            if (binding.btnFAB.isVisible) setAnchorView(binding.btnFAB)   // sits above the + button
+        }.show()
+    }
+
     private fun setupBottomNavScrollListener() {
         binding.rvRecyclerView.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
@@ -465,7 +559,7 @@ class HomeFragmentScreen : Fragment() {
         )
     }
 
-    private fun setUpNextPaginationPageListener (){
+    private fun setUpNextPaginationPageListener() {
         binding.rvRecyclerView.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -484,7 +578,8 @@ class HomeFragmentScreen : Fragment() {
                     // !viewModel.uiState.value.isLoadingMore is true
 
                     if (isNearBottom && !viewModel.uiState.value.isLoadingMore
-                        && viewModel.uiState.value.hasMorePosts){
+                        && viewModel.uiState.value.hasMorePosts
+                    ) {
                         viewModel.getNextPaginatedPosts()
                     }
 
@@ -494,14 +589,16 @@ class HomeFragmentScreen : Fragment() {
     }
 
     // Handling sharing post
-    private fun sharePost (post : Post){
+    private fun sharePost(post: Post) {
         val postId = post.documentId
-        val intent = Intent (Intent.ACTION_SEND) // i am telling android i want to make an ation
+        val intent = Intent(Intent.ACTION_SEND) // i am telling android i want to make an ation
         intent.type = "text/plain" // This is the type of data i am sending. (It is actually a URL)
-        intent.putExtra(Intent.EXTRA_TEXT,"https://don-wizzy-social-app.web.app/post/$postId") // attaching the data i want to send
+        intent.putExtra(
+            Intent.EXTRA_TEXT,
+            "https://don-wizzy-social-app.web.app/post/$postId"
+        ) // attaching the data i want to send
         startActivity(Intent.createChooser(intent, "Share post"))
     }
-
 
 
     override fun onDestroyView() {

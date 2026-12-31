@@ -236,7 +236,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:visibility="gone"
-                android:indeterminateTint="@android:color/white"
+                android:indeterminateTint="?attr/colorOnPrimary"
                 app:layout_constraintTop_toTopOf="@id/continueButton"
                 app:layout_constraintBottom_toBottomOf="@id/continueButton"
                 app:layout_constraintStart_toStartOf="@id/continueButton"
@@ -300,7 +300,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="No connection"
                     android:src="@drawable/ic_no_connection"
-                    app:tint="@color/unavailable_icon" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
             </FrameLayout>
 
             <!-- Title -->

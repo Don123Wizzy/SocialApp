@@ -93,34 +93,35 @@ class CreatePostViewModel @Inject constructor(val createPostUseCase: CreatePostU
             }
 
             is CreatePostEvents.OneTime.CreatePostUserContent -> {
+                if (_state.value.isPosting) return          // a save is already running: ignore this tap
+                _state.value = _state.value.copy(isPosting = true)
+
                 viewModelScope.launch {
-                    val content = _state.value.ideaMessage
-                    val uploadedUrl = _state.value.uploadedPostImage
-                    val post = CreatePostRequest(content, uploadedUrl)
-                    val result = createPostUseCase(post)
-                    when (result) {
-                        is CreatePostResult.Success -> {
-                            sendOneTimeEvent(
-                                CreatePostEvents.OneTime.CreatePostUserContentSuccess(
-                                    result.message
-                                )
-                            )
-                        }
-
-                        is CreatePostResult.Error -> {
-                            sendOneTimeEvent(
-                                CreatePostEvents.OneTime.CreatePostUserContentError(
-                                    result.error
-                                )
-                            )
-                        }
-
-                        else -> {}
+                    val post = CreatePostRequest(_state.value.ideaMessage, _state.value.uploadedPostImage)
+                    val result = try {
+                        createPostUseCase(post)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        CreatePostResult.Error("Couldn't create your post. Please try again.")
                     }
 
+                    when (result) {
+                        // isPosting stays true: the screen is about to close
+                        is CreatePostResult.Success -> sendOneTimeEvent(
+                            CreatePostEvents.OneTime.CreatePostUserContentSuccess(result.message)
+                        )
 
+                        is CreatePostResult.Error -> {
+                            _state.value = _state.value.copy(isPosting = false)   // let the user try again
+                            sendOneTimeEvent(
+                                CreatePostEvents.OneTime.CreatePostUserContentError(result.error)
+                            )
+                        }
+
+                        else -> _state.value = _state.value.copy(isPosting = false)
+                    }
                 }
-
             }
 
             is CreatePostEvents.OneTime.GalleryImagePicker -> {

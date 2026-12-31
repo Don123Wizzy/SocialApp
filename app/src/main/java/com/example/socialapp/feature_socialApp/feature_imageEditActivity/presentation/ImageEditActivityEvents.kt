@@ -14,5 +14,7 @@ sealed class ImageEditActivityEvents {
         object CloseActivity : OneTime()
         object GalleryImageOneTimeEvent : OneTime()
 
+        data class UploadFailed(val message: String) : OneTime()
+
     }
 }

@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface HomeFeedRepository {
 
-    suspend fun getPost(): List<Post>
+    // refresh = true starts again from the newest post
+    suspend fun getPost(refresh: Boolean = false): List<Post>
     fun resetPagination()
 
     suspend fun likePost(postId: String): Result<Boolean>

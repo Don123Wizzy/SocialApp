@@ -139,7 +139,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_no_connection"
-                    app:tint="@color/unavailable_icon" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
             </FrameLayout>
 
             <TextView

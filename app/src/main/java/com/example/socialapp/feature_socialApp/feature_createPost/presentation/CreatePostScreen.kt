@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.socialapp.MainActivity
+import com.example.socialapp.R
 import com.example.socialapp.adapters.PostPreviewAdapter
 import com.example.socialapp.data.PostImage
 import com.example.socialapp.databinding.ActivityCommentBinding
@@ -194,7 +195,9 @@ class CreatePostScreen : AppCompatActivity() {
                         if (binding.etUserPostComment1.text.toString() != state.ideaMessage) {
                             binding.etUserPostComment1.setText(state.ideaMessage)
                         }
-                        binding.btnCommentPost.isEnabled = state.ideaMessage.isNotEmpty()
+                        binding.btnCommentPost.isEnabled = state.ideaMessage.isNotEmpty() && !state.isPosting
+                        binding.btnCommentPost.text =
+                            if (state.isPosting) "Posting…" else getString(R.string.comment_post_button)
                         val hasImages = state.uploadedPostImage.isNotEmpty()
                         binding.imReEdit.visibility = if (hasImages) View.VISIBLE else View.GONE
                         binding.imCancel.visibility = if (hasImages) View.VISIBLE else View.GONE

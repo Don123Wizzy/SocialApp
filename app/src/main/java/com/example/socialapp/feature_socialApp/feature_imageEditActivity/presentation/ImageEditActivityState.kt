@@ -6,5 +6,6 @@ import com.example.socialapp.feature_socialApp.feature_imageEditActivity.present
 data class ImageEditActivityState (
     val editableImages : List<EditableImage> = emptyList(),
     val currentEditImageId : Long = 0,
-    val uploadedPostDataFormat : List<PostImage> = emptyList()
+    val uploadedPostDataFormat : List<PostImage> = emptyList(),
+    val isUploading: Boolean = false
 )

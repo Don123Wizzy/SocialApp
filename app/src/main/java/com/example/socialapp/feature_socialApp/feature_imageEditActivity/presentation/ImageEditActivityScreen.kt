@@ -3,6 +3,7 @@ package com.example.socialapp.feature_socialApp.feature_imageEditActivity.presen
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -134,6 +135,9 @@ class ImageEditActivityScreen : AppCompatActivity() {
                                 }
 
                             }
+                            is ImageEditActivityEvents.OneTime.UploadFailed -> {
+                                Toast.makeText(this@ImageEditActivityScreen, events.message, Toast.LENGTH_LONG).show()
+                            }
 
                             else -> {}
 
@@ -148,6 +152,9 @@ class ImageEditActivityScreen : AppCompatActivity() {
                         finish()
                         return@collect
                     }
+                    binding.btnNext.text = if (state.isUploading) "Uploading…" else "Next"
+                    listOf(binding.btnNext, binding.editButton, binding.addButton, binding.deleteButton)
+                        .forEach { it.isEnabled = !state.isUploading }
                     adapter.submitList(state.editableImages) { updateCounter() }
                 }
 

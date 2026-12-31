@@ -8,14 +8,21 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Posts -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvRecyclerView"
+    <!-- Posts, with pull to refresh -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingTop="56dp"
-        android:paddingBottom="100dp" />
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="56dp"
+            android:paddingBottom="100dp" />
+
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <!-- Initial loading indicator -->
     <ProgressBar
@@ -42,7 +49,7 @@
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="80dp"
-        android:backgroundTint="@color/bg_main"
+        android:backgroundTint="?attr/colorPrimaryContainer"
         android:contentDescription="Add new post"
         android:src="@drawable/ic_plus" />
 
@@ -72,7 +79,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="Post unavailable"
                 android:src="@drawable/ic_post_unavailable"
-                app:tint="@color/unavailable_icon" />
+                app:tint="?attr/colorOnSurfaceVariant" />
         </FrameLayout>
 
         <!-- Title -->
@@ -82,7 +89,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="Post unavailable"
-            android:textColor="@color/unavailable_title"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -95,7 +102,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="This post may have been deleted\nor is no longer available."
-            android:textColor="@color/unavailable_message"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp" />
 
         <!-- Button -->
@@ -108,10 +115,10 @@
             android:paddingEnd="32dp"
             android:text="Go to Home"
             android:textAllCaps="false"
-            android:textColor="@color/unavailable_button_text"
+            android:textColor="?attr/colorOnPrimary"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/bg_main"
+            app:backgroundTint="?attr/colorPrimary"
             app:cornerRadius="26dp" />
 
     </LinearLayout>
@@ -144,7 +151,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="No connection"
                 android:src="@drawable/ic_no_connection"
-                app:tint="@color/unavailable_icon" />
+                app:tint="?attr/colorOnSurfaceVariant" />
         </FrameLayout>
 
         <!-- Title -->
@@ -154,7 +161,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="Couldn't load post"
-            android:textColor="@color/unavailable_title"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -167,7 +174,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="Check your internet connection\nand try again."
-            android:textColor="@color/unavailable_message"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp" />
 
         <!-- Primary button -->
@@ -182,7 +189,7 @@
             android:textAllCaps="false"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/bg_main"
+            app:backgroundTint="?attr/colorPrimary"
             app:cornerRadius="26dp" />
 
         <!-- Secondary button -->
@@ -196,7 +203,7 @@
             android:paddingEnd="32dp"
             android:text="Go to Home"
             android:textAllCaps="false"
-            android:textColor="@color/unavailable_message"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp"
             app:cornerRadius="24dp" />
 
@@ -230,7 +237,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="Something went wrong"
                 android:src="@drawable/ic_unknown_error"
-                app:tint="@color/unavailable_icon" />
+                app:tint="?attr/colorOnSurfaceVariant" />
         </FrameLayout>
 
         <!-- Title -->
@@ -240,7 +247,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="Something went wrong"
-            android:textColor="@color/unavailable_title"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -253,7 +260,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="We couldn't load this post right now.\nPlease try again in a moment."
-            android:textColor="@color/unavailable_message"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp" />
 
         <!-- Primary button -->
@@ -266,10 +273,10 @@
             android:paddingEnd="40dp"
             android:text="Try again"
             android:textAllCaps="false"
-            android:textColor="@color/unavailable_button_text"
+            android:textColor="?attr/colorOnPrimary"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/bg_main"
+            app:backgroundTint="?attr/colorPrimary"
             app:cornerRadius="26dp" />
 
         <!-- Secondary button -->
@@ -283,7 +290,7 @@
             android:paddingEnd="32dp"
             android:text="Go to Home"
             android:textAllCaps="false"
-            android:textColor="@color/unavailable_message"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp"
             app:cornerRadius="24dp" />
 
@@ -313,7 +320,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_comment"
-                app:tint="@color/unavailable_icon" />
+                app:tint="?attr/colorOnSurfaceVariant" />
         </FrameLayout>
 
         <TextView

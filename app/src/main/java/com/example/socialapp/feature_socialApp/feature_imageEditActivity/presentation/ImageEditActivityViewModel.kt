@@ -120,23 +120,34 @@ class ImageEditActivityViewModel @Inject constructor(
 
             }
             is ImageEditActivityEvents.OneTime.Next -> {
+                if (_uiState.value.isUploading) return
+                _uiState.value = _uiState.value.copy(isUploading = true)
+
                 viewModelScope.launch {
-                    // i used map here because map is used for list transformation
-                    // i wanted to transform from an editable object list to a Uri list
-                    val extractedUri = _uiState.value.editableImages.map{
-                        it.uri
+                    val uris = _uiState.value.editableImages.map { it.uri }
+                    val uploaded = try {
+                        uploadImagesUseCase(uris)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        emptyList()                          // for example, no internet
                     }
-                    val resultInPostDataFormat = uploadImagesUseCase(extractedUri) // This is the place where request start,like the junction in viewModel was waiting for the result
 
-                    _uiState.value = _uiState.value.copy(
-                        uploadedPostDataFormat = resultInPostDataFormat
-                    )
-                    sendOneTimeEvents(ImageEditActivityEvents.OneTime.Next)
-
+                    if (uploaded.size == uris.size) {        // every image made it
+                        _uiState.value = _uiState.value.copy(uploadedPostDataFormat = uploaded)
+                        sendOneTimeEvents(ImageEditActivityEvents.OneTime.Next)
+                    } else {
+                        _uiState.value = _uiState.value.copy(isUploading = false)
+                        sendOneTimeEvents(
+                            ImageEditActivityEvents.OneTime.UploadFailed(
+                                "Couldn't upload your images. Check your connection and try again."
+                            )
+                        )
+                    }
                 }
-
-
             }
+
+            is ImageEditActivityEvents.OneTime.UploadFailed -> Unit   // only sent to the screen
 
 
 

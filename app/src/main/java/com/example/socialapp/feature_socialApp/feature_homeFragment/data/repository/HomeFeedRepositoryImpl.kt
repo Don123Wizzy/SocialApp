@@ -82,35 +82,21 @@ class HomeFeedRepositoryImpl @Inject constructor(
         }
     }
 
+
     //read using pagination
-    override suspend fun getPost(): List<Post> {
+    override suspend fun getPost(refresh: Boolean): List<Post> {
+        if (!refresh && !hasMorePosts) return emptyList()
 
-        if (!hasMorePosts) {
-            return emptyList()
-        }
-
-        // Initiate a query
         var query = firestore.collection(FireStoreCollections.POSTS)
-            .orderBy(
-                FireStorePostFields.TIME_STAMP,
-                Query.Direction.DESCENDING
-            )
+            .orderBy(FireStorePostFields.TIME_STAMP, Query.Direction.DESCENDING)
 
-        val cursor = lastDocument
+        // A refresh ignores the saved place, so it begins at the newest post
+        val cursor = if (refresh) null else lastDocument
+        if (cursor != null) query = query.startAfter(cursor)
 
-        // Is there a last document
-        // The last document decide whether to start from page 1 or page 2+
-        if (cursor != null) {
-            query = query.startAfter(cursor)
-        }
-
-        // whichever the case fetch document and convert to post object
-        val querySnapshot = query.limit(PAGE_SIZE.toLong()).get().await()
-        val documents = querySnapshot.documents
-
-        if (documents.size < PAGE_SIZE) {
-            hasMorePosts = false
-        }
+        // A refresh must ask the SERVER. The phone's saved copy could claim "nothing new" while offline.
+        val source = if (refresh) Source.SERVER else Source.DEFAULT
+        val documents = query.limit(PAGE_SIZE.toLong()).get(source).await().documents
 
         val listPost = documents.map { documentSnapshot ->
             documentSnapshot.toObject(Post::class.java)!!.apply {
@@ -118,15 +104,15 @@ class HomeFeedRepositoryImpl @Inject constructor(
             }
         }
 
-        if (documents.isNotEmpty()) {
-            lastDocument = documents.last()
-        }
-
-        // "liked" is now per user: check this user's like documents for this page
+        // "liked" is per user: check this user's like documents for this page
         val likedIds = getLikedPostIds(listPost.map { it.documentId })
+
+        // Saved last, so a failed refresh doesn't lose our place in the feed
+        if (refresh || documents.isNotEmpty()) lastDocument = documents.lastOrNull()
+        hasMorePosts = documents.size == PAGE_SIZE
+
         return listPost.map { it.copy(liked = it.documentId in likedIds) }
     }
-
     // This function resets the pagination state.
     // The last document is cleared and pagination can start
     // again from the beginning of the feed.

@@ -148,6 +148,7 @@ class HomeFragmentViewModel @Inject constructor(
             // Not handled here (yet)
             is HomeFragmentEvents.ProfileButton,
             is HomeFragmentEvents.ReadMoreReadLess -> Unit
+            is HomeFragmentEvents.RefreshFeed -> refreshFeed()
 
             else -> Unit
         }
@@ -370,9 +371,54 @@ class HomeFragmentViewModel @Inject constructor(
         }
     }
 
+    // Pull to refresh and "See new posts": replaces the feed with the newest page
+    private fun refreshFeed() {
+        if (_uiState.value.isRefreshing || _uiState.value.isInitialLoading) return
+        _uiState.update { it.copy(isRefreshing = true) }
+
+        viewModelScope.launch {
+            // If a next page is loading, let it finish, so it can't be added to the new list
+            _uiState.first { !it.isLoadingMore }
+
+            val newestBefore = _uiState.value.posts.maxOfOrNull { it.timestamp } ?: 0L
+
+            // null = it failed or took too long
+            val fresh = try {
+                withTimeoutOrNull(REFRESH_TIMEOUT) { getPostsUseCase(refresh = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+
+            if (fresh == null) {
+                _uiState.update { it.copy(isRefreshing = false) }      // the old feed stays
+                sendOneTimeEvents(HomeFragmentEvents.OneTimeEvents.RefreshFailed)
+                return@launch
+            }
+
+            // Watch only the new first page for live counts
+            loadedPages.value = emptyList()
+            registerPage(fresh)
+
+            _uiState.update { state ->
+                state.copy(
+                    posts = fresh.withFollowState(followingUserIds.value ?: emptySet()),
+                    isRefreshing = false,
+                    hasMorePosts = fresh.size == LIMIT_SIZE,
+                    // A post opened from a link is done with, so the feed stops scrolling back to it
+                    loadPostFromLinkCallState = LoadPostFromLinkCallState.Initial
+                )
+            }
+            sendOneTimeEvents(
+                HomeFragmentEvents.OneTimeEvents.FeedRefreshed(fresh.count { it.timestamp > newestBefore })
+            )
+        }
+    }
+
     // Next page, as the user scrolls
     fun getNextPaginatedPosts() {
-        if (_uiState.value.isLoadingMore) return
+        if (_uiState.value.isLoadingMore || _uiState.value.isRefreshing) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMore = true) }   // shows the pagination spinner
@@ -521,5 +567,6 @@ class HomeFragmentViewModel @Inject constructor(
         // Only the newest pages are watched live. Older ones stay as loaded until the next refresh.
         const val MAX_LIVE_PAGES = 5
         val FOLLOW_LIST_WAIT = 5.seconds
+        val REFRESH_TIMEOUT = 15.seconds
     }
 }
