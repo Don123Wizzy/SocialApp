@@ -10,4 +10,6 @@ object FireStoreCollections {
     // FireStoreCollections: add
     const val REPORTS = "reports"
 
+    const val USER_REPORTS = "userReports"
+
 }

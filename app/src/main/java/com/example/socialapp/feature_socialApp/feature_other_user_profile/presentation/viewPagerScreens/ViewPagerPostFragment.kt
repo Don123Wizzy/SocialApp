@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -24,6 +25,8 @@ import com.example.socialapp.feature_socialApp.config.NavigationArgs
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.presentation.CommentBottomSheetScreen
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.events.ViewPagerPostEvents
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.state.OtherPostsResultState
+import com.example.socialapp.feature_socialApp.feature_report.domain.model.ReportType
+import com.example.socialapp.feature_socialApp.feature_report.presentation.ReportUserSheet
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -54,11 +57,13 @@ class ViewPagerPostFragment : Fragment() {
             onCommentClick = { post -> openComments(post) },
             onShareClick = { post -> sharePost(post) },
             onProfileClick = { },          // you are already on this person's profile
-            onMoreClick = { _, _ -> },     // edit and delete are only for your own posts
+            onMoreClick = { post, anchor -> showPostMenu(post, anchor) },     // edit and delete are only for your own posts
             onReadMoreClick = { },
             onFollowClick = { },
             showFollowButton = false
         )
+
+        adapter.currentUserId = viewModel.currentUserId
 
         binding.otherUserProfilePostRecyclerView.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -89,6 +94,23 @@ class ViewPagerPostFragment : Fragment() {
                     }
                 }
             }
+        }
+    }
+
+    private fun showPostMenu(post: Post, anchor: View) {
+        val userId = post.userId ?: return
+        PopupMenu(requireContext(), anchor).apply {
+            menu.add(R.string.user_report)
+            setOnMenuItemClickListener {
+                ReportUserSheet.newInstance(
+                    type = ReportType.POST,
+                    userId = userId,
+                    userName = post.name,
+                    postId = post.documentId
+                ).show(parentFragmentManager, ReportUserSheet.TAG)
+                true
+            }
+            show()
         }
     }
 

@@ -16,6 +16,7 @@ import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.use_case.ObserveLikedCommentsUseCase
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.use_case.ObserveRepliesUseCase
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.use_case.ToggleCommentLikeUseCase
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.BlockUserUseCase
 import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.ObserveBlockedUserIdsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,7 +51,8 @@ class CommentBottomSheetViewModel @Inject constructor(
     private val editCommentUseCase: EditCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
     private val getCommentUserIdUseCase: GetCommentUserIdUseCase,
-    private val observeBlockedUserIdsUseCase: ObserveBlockedUserIdsUseCase
+    private val observeBlockedUserIdsUseCase: ObserveBlockedUserIdsUseCase,
+    private val blockUserUseCase: BlockUserUseCase
 ) : ViewModel() {
 
     private val _oneTimeEvents = Channel<CommentBottomSheetEvents>(Channel.BUFFERED)
@@ -89,6 +91,10 @@ class CommentBottomSheetViewModel @Inject constructor(
             is CommentBottomSheetEvents.ToggleReplies -> toggleReplies(event.parentId)
             is CommentBottomSheetEvents.MoreReplies -> expandedReplies.update { current ->
                 current + (event.parentId to ((current[event.parentId] ?: 0) + REPLY_PAGE))
+            }
+            is CommentBottomSheetEvents.BlockUser -> viewModelScope.launch {
+                // On success their comments disappear by themselves
+                blockUserUseCase(event.userId).onFailure { reportFailure(it) }
             }
             else -> Unit
         }

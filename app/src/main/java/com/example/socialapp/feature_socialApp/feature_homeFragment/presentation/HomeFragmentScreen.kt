@@ -39,6 +39,8 @@ import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.model
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.state.LoadPostFromLinkCallState
 import com.example.socialapp.feature_socialApp.feature_notification.presentation.NotificationScreen
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.OtherUserProfileScreen
+import com.example.socialapp.feature_socialApp.feature_report.domain.model.ReportType
+import com.example.socialapp.feature_socialApp.feature_report.presentation.ReportUserSheet
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -426,8 +428,9 @@ class HomeFragmentScreen : Fragment() {
     }
 
     private fun showPopUpMenu(post: Post, anchorView: View) {
+        val isMine = post.userId == viewModel.currentUserProfile.value.userId
         PopupMenu(requireContext(), anchorView).apply {
-            inflate(R.menu.pop_menu)
+            inflate(if (isMine) R.menu.pop_menu else R.menu.menu_other_user_actions)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     R.id.menu_edit -> {
@@ -438,11 +441,41 @@ class HomeFragmentScreen : Fragment() {
                         showDeletePostDialog(post); true
                     }
 
+                    R.id.menu_report -> {
+                        reportPost(post); true
+                    }
+
+                    R.id.menu_block -> {
+                        confirmBlock(post); true
+                    }
+
                     else -> false
                 }
             }
             show()
         }
+    }
+
+    private fun reportPost(post: Post) {
+        val userId = post.userId ?: return
+        ReportUserSheet.newInstance(
+            type = ReportType.POST,
+            userId = userId,
+            userName = post.name,
+            postId = post.documentId
+        ).show(parentFragmentManager, ReportUserSheet.TAG)
+    }
+
+    private fun confirmBlock(post: Post) {
+        val userId = post.userId ?: return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.block_title, post.name))
+            .setMessage(R.string.block_message)
+            .setPositiveButton(R.string.block_user) { _, _ ->
+                viewModel.onEvents(HomeFragmentEvents.BlockUser(userId))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     // The text only. The images stay as they are. Uses the same box as the comment editor.

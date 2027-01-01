@@ -208,7 +208,9 @@ class HomeFragmentAdapter(
 
             // Edit and Delete are for the author only. Invisible (not gone), so the layout keeps its shape.
             val isMine = post.userId != null && post.userId == currentUserId
-            binding.ibThreeVerticalButton.isInvisible = !isMine
+            // My own post: Edit and Delete. Someone else's: Report and Block.
+            // On a profile page (no Follow pill), my own posts have no menu.
+            binding.ibThreeVerticalButton.isInvisible = isMine && !showFollowButton
             // You can't follow yourself
             binding.btnFollow.isInvisible = isMine || !showFollowButton
 

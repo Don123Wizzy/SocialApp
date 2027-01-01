@@ -189,7 +189,7 @@
     <string name="comment_delete_message_has_replies">This comment has replies. They will be deleted along with it, and this can\'t be undone.</string>
 
 
-  <!-- REPORT ISSUE -->
+  <!-- REPORT ISSUE AND REPORT A USER -->
     <string name="report_title">Report an issue</string>
     <string name="report_subtitle">Tell us what\'s wrong and we\'ll look into it.</string>
     <string name="report_hint">Describe your issue…</string>
@@ -201,6 +201,24 @@
     <string name="report_error_not_signed_in">Please sign in again to send a report.</string>
     <string name="report_error_generic">Something went wrong. Please try again.</string>
     <string name="report_sent">Thanks! Your report was sent.</string>
+    <string name="user_report">Report</string>
+    <string name="user_report_title">Report %1$s</string>
+    <string name="user_report_subtitle">What\'s wrong? They won\'t be told that you reported them.</string>
+    <string name="user_report_details">Add details (optional)</string>
+    <string name="user_report_also_block">Also block %1$s</string>
+    <string name="user_report_send">Send report</string>
+    <string name="user_report_sent">Thanks. We\'ll look into it.</string>
+    <string name="user_report_sent_not_blocked">Report sent, but we couldn\'t block them. Please try blocking again.</string>
+    <string name="user_report_failed">Your report wasn\'t sent. Check your connection and try again.</string>
+    <string name="reason_spam">Spam</string>
+    <string name="reason_harassment">Harassment or bullying</string>
+    <string name="reason_hate">Hate speech</string>
+    <string name="reason_nudity">Nudity or sexual content</string>
+    <string name="reason_violence">Violence or threats</string>
+    <string name="reason_child_safety">Puts a child at risk</string>
+    <string name="reason_scam">Scam or fraud</string>
+    <string name="reason_fake_account">Fake account</string>
+    <string name="reason_other">Something else</string>
 
 
     <!-- chat screen -->
@@ -343,6 +361,9 @@
     <string name="blocked_people">Blocked people</string>
     <string name="blocked_empty">You haven\'t blocked anyone.</string>
     <string name="blocked_load_failed">Couldn\'t load the list. Check your connection and open this screen again.</string>
+
+
+
 
 
 

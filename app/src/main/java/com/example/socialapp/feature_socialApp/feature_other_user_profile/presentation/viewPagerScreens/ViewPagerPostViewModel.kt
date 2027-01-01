@@ -3,6 +3,7 @@ package com.example.socialapp.feature_socialApp.feature_other_user_profile.prese
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.socialapp.data.Post
+import com.example.socialapp.feature_socialApp.feature_communication.domain.use_case.GetCurrentUserIdUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.use_case.LikePostUseCase
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.domain.use_case.GetOtherUserPostsUseCase
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.events.ViewPagerPostEvents
@@ -21,8 +22,11 @@ import javax.inject.Inject
 @HiltViewModel
 class ViewPagerPostViewModel @Inject constructor(
     private val getOtherUserPostsUseCase: GetOtherUserPostsUseCase,
-    private val likePostUseCase: LikePostUseCase
+    private val likePostUseCase: LikePostUseCase,
+    private val getCurrentUserIdUseCase: GetCurrentUserIdUseCase
 ) : ViewModel() {
+
+    val currentUserId: String = getCurrentUserIdUseCase()
 
     private val _events = Channel<ViewPagerPostEvents>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()

@@ -27,6 +27,8 @@ import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.model.CommentRules
 import com.example.socialapp.feature_socialApp.feature_UserProfile.presentation.UserProfileScreen
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.OtherUserProfileScreen
+import com.example.socialapp.feature_socialApp.feature_report.domain.model.ReportType
+import com.example.socialapp.feature_socialApp.feature_report.presentation.ReportUserSheet
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -269,14 +271,16 @@ class CommentBottomSheetScreen : BottomSheetDialogFragment() {
         shownReplyTarget = target
     }
 
-    // "⋮": the menu has Edit and Delete (only my own comments get this button)
+    // "⋮": Edit and Delete on my own comments, Report and Block on everyone else's
     private fun showCommentMenu(comment: CommentModel, anchor: View) {
         PopupMenu(requireContext(), anchor).apply {
-            inflate(R.menu.menu_comment_actions)
+            inflate(if (comment.ownedByMe) R.menu.menu_comment_actions else R.menu.menu_other_user_actions)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     R.id.menu_comment_edit -> { showEditDialog(comment); true }
                     R.id.menu_comment_delete -> { showDeleteDialog(comment); true }
+                    R.id.menu_report -> { reportComment(comment); true }
+                    R.id.menu_block -> { confirmBlock(comment); true }
                     else -> false
                 }
             }
@@ -284,6 +288,29 @@ class CommentBottomSheetScreen : BottomSheetDialogFragment() {
         }
     }
 
+    private fun reportComment(comment: CommentModel) {
+        val userId = comment.userId ?: return
+        ReportUserSheet.newInstance(
+            type = ReportType.COMMENT,
+            userId = userId,
+            userName = comment.name.orEmpty(),
+            postId = documentId,
+            commentId = comment.commentId,
+            parentId = comment.parentId
+        ).show(childFragmentManager, ReportUserSheet.TAG)
+    }
+
+    private fun confirmBlock(comment: CommentModel) {
+        val userId = comment.userId ?: return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.block_title, comment.name.orEmpty()))
+            .setMessage(R.string.block_message)
+            .setPositiveButton(R.string.block_user) { _, _ ->
+                viewModel.onEvent(CommentBottomSheetEvents.BlockUser(userId))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
     private fun showEditDialog(comment: CommentModel) {
         val commentId = comment.commentId ?: return
         val original = CommentRules.normalize(comment.commentText.orEmpty())

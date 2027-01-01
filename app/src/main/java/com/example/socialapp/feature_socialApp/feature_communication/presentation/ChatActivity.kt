@@ -59,6 +59,8 @@ import com.example.socialapp.feature_socialApp.feature_communication.presentatio
 import com.example.socialapp.feature_socialApp.feature_communication.presentation.chat_search.ChatSearchActivity
 import com.example.socialapp.feature_socialApp.feature_login.presentation.LoginScreen
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.OtherUserProfileScreen
+import com.example.socialapp.feature_socialApp.feature_report.domain.model.ReportType
+import com.example.socialapp.feature_socialApp.feature_report.presentation.ReportUserSheet
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -445,6 +447,16 @@ class ChatActivity : AppCompatActivity() {
                                 otherUserName
                             )
                         )
+                        true
+                    }
+
+                    R.id.menu_report -> {
+                        ReportUserSheet.newInstance(
+                            type = ReportType.USER,
+                            userId = otherUserId,
+                            userName = otherUserName,
+                            canBlock = !isBlocked
+                        ).show(supportFragmentManager, ReportUserSheet.TAG)
                         true
                     }
 

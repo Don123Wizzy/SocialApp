@@ -24,6 +24,8 @@ import com.example.socialapp.feature_socialApp.feature_other_user_profile.presen
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.state.FollowButtonState
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.state.MessageState
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.state.OtherUserProfileResultState
+import com.example.socialapp.feature_socialApp.feature_report.domain.model.ReportType
+import com.example.socialapp.feature_socialApp.feature_report.presentation.ReportUserSheet
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
@@ -244,10 +246,24 @@ class OtherUserProfileScreen : AppCompatActivity() {
     private fun showMoreMenu(userId: String) {
         val isBlocked = viewModel.uiState.value.isBlocked
         PopupMenu(this, binding.btnMore).apply {
-            menu.add(if (isBlocked) R.string.unblock_user else R.string.block_user)
-            setOnMenuItemClickListener {
-                if (isBlocked) viewModel.onEvents(OtherUserProfileEvents.Unblock(userId))
-                else confirmBlock(userId)
+            inflate(R.menu.menu_other_user_actions)
+            menu.findItem(R.id.menu_block)
+                .setTitle(if (isBlocked) R.string.unblock_user else R.string.block_user)
+
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    R.id.menu_report -> {
+                        ReportUserSheet.newInstance(
+                            type = ReportType.USER,
+                            userId = userId,
+                            userName = binding.tvUserName.text.toString(),
+                            canBlock = !isBlocked
+                        ).show(supportFragmentManager, ReportUserSheet.TAG)
+                    }
+                    R.id.menu_block ->
+                        if (isBlocked) viewModel.onEvents(OtherUserProfileEvents.Unblock(userId))
+                        else confirmBlock(userId)
+                }
                 true
             }
             show()

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.socialapp.data.Post
 import com.example.socialapp.feature_socialApp.data.repository.UserPresenceRepository
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.BlockUserUseCase
 import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.ObserveBlockedUserIdsUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkError
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkException
@@ -65,7 +66,8 @@ class HomeFragmentViewModel @Inject constructor(
     private val getCurrentUserProfileUseCase: GetCurrentUserProfileUseCase,
     private val observePostUpdatesUseCase: ObservePostUpdatesUseCase,
     private val observeBlockedUserIdsUseCase: ObserveBlockedUserIdsUseCase,
-    private val userPresenceRepository: UserPresenceRepository  // tracks whether the signed-in user is online
+    private val userPresenceRepository: UserPresenceRepository,  // tracks whether the signed-in user is online
+    private val blockUserUseCase: BlockUserUseCase
 ) : ViewModel() {
 
     // Posts with an edit running right now (stops a double tap)
@@ -157,6 +159,11 @@ class HomeFragmentViewModel @Inject constructor(
             // Not handled here (yet)
             is HomeFragmentEvents.ReadMoreReadLess -> Unit
             is HomeFragmentEvents.RefreshFeed -> refreshFeed()
+
+            is HomeFragmentEvents.BlockUser -> viewModelScope.launch {
+                // On success observeBlockedUsers() removes their posts
+                blockUserUseCase(homeFragmentEvents.userId).onFailure { reportPostFailure(it) }
+            }
 
             else -> Unit
         }

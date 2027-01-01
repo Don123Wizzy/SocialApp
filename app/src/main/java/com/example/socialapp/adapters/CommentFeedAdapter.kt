@@ -140,8 +140,8 @@ class CommentFeedAdapter(
             // Reply, like, and "⋮" now work on comments and replies alike
             binding.layoutReply.setOnClickListener { onReplyClick(item) }
             binding.layoutLike.setOnClickListener { onLikeClick(item) }
-            // The "⋮" button is for my own comments only. Invisible, so the timestamp keeps its place.
-            binding.btnMore.visibility = if (item.ownedByMe) View.VISIBLE else View.INVISIBLE
+            // My own comment: Edit and Delete. Someone else's: Report and Block.
+            binding.btnMore.visibility = View.VISIBLE
             binding.btnMore.setOnClickListener { onMoreClick(item, binding.btnMore) }
 
             startHighlightIfPending(item)

@@ -20,6 +20,8 @@ sealed class CommentBottomSheetEvents {
     data class DeleteComment(val commentId: String, val parentId: String? = null) : CommentBottomSheetEvents()
     data class ProfileClicked(val userId: String) : CommentBottomSheetEvents()
 
+    data class BlockUser(val userId: String) : CommentBottomSheetEvents()
+
     // One-time things the ViewModel tells the screen
     sealed class OneTimeEvents : CommentBottomSheetEvents() {
         data class OpenProfile(val userId: String, val isOwnProfile: Boolean) : OneTimeEvents()

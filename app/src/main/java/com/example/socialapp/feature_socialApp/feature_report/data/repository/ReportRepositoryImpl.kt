@@ -5,6 +5,8 @@ import android.os.Build
 import com.example.socialapp.feature_socialApp.config.FireStoreCollections
 import com.example.socialapp.feature_socialApp.feature_report.domain.model.ReportException
 import com.example.socialapp.feature_socialApp.feature_report.domain.model.ReportFailure
+import com.example.socialapp.feature_socialApp.feature_report.domain.model.ReportType
+import com.example.socialapp.feature_socialApp.feature_report.domain.model.UserReport
 import com.example.socialapp.feature_socialApp.feature_report.domain.repository.ReportRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
@@ -62,6 +64,48 @@ class ReportRepositoryImpl @Inject constructor(
                 else -> ReportFailure.Unknown
             }
             Result.failure(ReportException(failure, e))
+        } catch (e: Exception) {
+            Result.failure(ReportException(ReportFailure.Unknown, e))
+        }
+    }
+
+    override suspend fun reportUser(report: UserReport): Result<Unit> {
+        val uid = auth.currentUser?.uid
+            ?: return Result.failure(ReportException(ReportFailure.NotSignedIn))
+
+        // Reporting the same thing again replaces the earlier report instead of adding a copy
+        val target = when (report.type) {
+            ReportType.USER -> "user_${report.reportedUserId}"
+            ReportType.POST -> "post_${report.postId}"
+            ReportType.COMMENT -> "comment_${report.commentId}"
+        }
+
+        val data = buildMap<String, Any> {
+            put("reporterId", uid)
+            put("reportedUserId", report.reportedUserId)
+            put("type", report.type.name)
+            put("reason", report.reason.name)
+            put("details", report.details)
+            put("createdAt", FieldValue.serverTimestamp())
+            report.postId?.let { put("postId", it) }
+            report.commentId?.let { put("commentId", it) }
+            report.parentId?.let { put("parentId", it) }
+        }
+
+        return try {
+            withTimeout(10.seconds) {
+                val ref = firestore.collection(FireStoreCollections.USER_REPORTS).document("${uid}_$target")
+                // A transaction needs the server, so offline it fails instead of waiting
+                firestore.runTransaction { tx ->
+                    tx.set(ref, data)
+                    null
+                }.await()
+            }
+            Result.success(Unit)
+        } catch (e: TimeoutCancellationException) {
+            Result.failure(ReportException(ReportFailure.NetworkIssue, e))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(ReportException(ReportFailure.Unknown, e))
         }

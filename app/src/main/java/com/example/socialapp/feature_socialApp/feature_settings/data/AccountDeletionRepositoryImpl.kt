@@ -325,6 +325,10 @@ class AccountDeletionRepositoryImpl @Inject constructor(
             firestore.collection(FireStoreCollections.REPORTS)
                 .whereEqualTo("userId", uid)
         )
+        deleteAll(
+            firestore.collection(FireStoreCollections.USER_REPORTS)
+                .whereEqualTo("reporterId", uid)
+        )
     }
 
     // ── Step 10 ───────────────────────────────────────────────────────

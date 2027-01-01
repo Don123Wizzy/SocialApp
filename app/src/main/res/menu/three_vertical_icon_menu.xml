@@ -13,4 +13,8 @@
         android:id="@+id/menu_block"
         android:title="@string/block_user" />
 
+    <item
+        android:id="@+id/menu_report"
+        android:title="@string/user_report" />
+
 </menu>

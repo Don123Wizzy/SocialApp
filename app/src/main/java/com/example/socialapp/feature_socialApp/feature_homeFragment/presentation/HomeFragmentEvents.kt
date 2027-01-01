@@ -21,6 +21,7 @@ sealed class HomeFragmentEvents {
 
     data class GetPostFromLinkCall(val postId: String) : HomeFragmentEvents()
 
+    data class BlockUser(val userId: String) : HomeFragmentEvents()
     object RefreshFeed : HomeFragmentEvents()
 
     sealed class OneTimeEvents : HomeFragmentEvents() {
