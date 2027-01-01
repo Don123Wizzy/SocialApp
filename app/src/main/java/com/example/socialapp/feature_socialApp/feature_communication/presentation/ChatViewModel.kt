@@ -4,6 +4,9 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.socialapp.feature_socialApp.data.repository.UserPresenceRepository
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.BlockUserUseCase
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.ObserveBlockedUserIdsUseCase
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.UnblockUserUseCase
 import com.example.socialapp.feature_socialApp.feature_communication.data.work.MediaFileStore
 import com.example.socialapp.feature_socialApp.feature_communication.domain.error.CommunicationError
 import com.example.socialapp.feature_socialApp.feature_communication.domain.error.CommunicationException
@@ -63,7 +66,10 @@ class ChatViewModel @Inject constructor(
     private val observeMessageReactionUseCase: ObserveMessageReactionUseCase,
     private val uploadMediaUseCase: UploadMediaUseCase,
     private val observeOtherUserAccountUseCase: ObserveOtherUserAccountUseCase,
-    private val mediaFileStore: MediaFileStore
+    private val blockUserUseCase: BlockUserUseCase,
+    private val unblockUserUseCase: UnblockUserUseCase,
+    private val mediaFileStore: MediaFileStore,
+    observeBlockedUserIdsUseCase: ObserveBlockedUserIdsUseCase
 ) : ViewModel() {
 
     // ═════════════════════════════════════════════════════════════════════
@@ -223,6 +229,11 @@ class ChatViewModel @Inject constructor(
         .filter { it.isNotBlank() }
         .flatMapLatest { id -> observeOtherUserAccountUseCase(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    // Did I block this person? Then the input bar gives way to a banner.
+    val isOtherUserBlocked: StateFlow<Boolean> =
+        combine(receiverId, observeBlockedUserIdsUseCase()) { id, blockedIds -> id in blockedIds }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     // ═════════════════════════════════════════════════════════════════════
     // 4. EVENTS ENTRY POINT

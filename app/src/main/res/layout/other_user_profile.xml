@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
-    <!-- PROFILE CONTENT: starts below the back button bar -->
+    <!-- PROFILE CONTENT: starts below the top bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/profileContent"
         android:layout_width="match_parent"
@@ -149,6 +149,36 @@
             app:layout_constraintStart_toEndOf="@id/followButtonContainer"
             app:layout_constraintTop_toTopOf="@id/followButtonContainer" />
 
+        <!-- Shown instead of the buttons and posts when you blocked this person -->
+        <LinearLayout
+            android:id="@+id/blockedLayout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="48dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvFollowers">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/blocked_notice"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUnblock"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/unblock_user" />
+
+        </LinearLayout>
+
         <!-- Posts / Comments tabs -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/otherUserTabLayout"
@@ -220,7 +250,7 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- BACK BUTTON: last in the file, so it stays on top of the loading and error screens -->
+    <!-- TOP BAR: last in the file, so it stays on top of the loading and error screens -->
     <FrameLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -236,6 +266,18 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Go back"
             android:src="@drawable/ic_arrow_back"
+            app:tint="?attr/colorOnSurface" />
+
+        <!-- Block / Unblock -->
+        <ImageButton
+            android:id="@+id/btnMore"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center_vertical|end"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="More options"
+            android:src="@drawable/ic_more_vert"
             app:tint="?attr/colorOnSurface" />
 
     </FrameLayout>

@@ -84,6 +84,29 @@ class CommunicationRepositoryImpl @Inject constructor(
         messagesRef(conversationIdGenerator(senderId, receiverId)).document().id
 
     override suspend fun sendMessage(message: Message) {
+        try {
+            deliver(message)
+        } catch (e: CommunicationException) {
+            // Refused by the rules: one of the two people blocked the other
+            if (e.communicationError != CommunicationError.PermissionDenied) throw e
+            saveUndelivered(message)
+        }
+    }
+
+    // The sender sees a normal sent message. The other person never receives it:
+// no message, no unread count, and no change in their conversation list.
+    private suspend fun saveUndelivered(message: Message) {
+        val me = senderId
+        val conversationId = conversationIdGenerator(me, message.receiverId)
+
+        firestoreCall(10.seconds) {
+            messagesRef(conversationId).document(message.messageId)
+                .set(message.toFirestoreMap(senderId = me) + ("undelivered" to true))
+                .await()
+        }
+    }
+
+    private suspend fun deliver(message: Message) {
         val me = senderId
         val receiverId = message.receiverId
         val conversationId = conversationIdGenerator(me, receiverId)
@@ -141,12 +164,18 @@ class CommunicationRepositoryImpl @Inject constructor(
     }
 
     override fun observeMessages(receiverId: String): Flow<List<Message>> {
-        val conversationId = conversationIdGenerator(senderId, receiverId)
+        val me = senderId
+        val conversationId = conversationIdGenerator(me, receiverId)
 
         return messagesRef(conversationId)
             .orderBy("timestamp", Query.Direction.ASCENDING)
             .snapshots()
-            .map { snapshot -> snapshot.documents.map { it.toMessage() } }
+            .map { snapshot ->
+                snapshot.documents
+                    // An undelivered message is shown only to the person who wrote it
+                    .filterNot { it.getBoolean("undelivered") == true && it.getString("senderId") != me }
+                    .map { it.toMessage() }
+            }
     }
 
     override suspend fun deleteMessage(messageId: String, receiverId: String) {

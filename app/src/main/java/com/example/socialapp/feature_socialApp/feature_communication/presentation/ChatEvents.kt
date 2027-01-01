@@ -12,8 +12,7 @@ sealed class ChatEvents {
     sealed class OneTimeEvents : ChatEvents() {
         data object UnauthenticatedUserToLogin : OneTimeEvents()
         data object OnMenuCopyClicked : OneTimeEvents()
-
-
+        data object BlockFailed : OneTimeEvents()
 
     }
 }

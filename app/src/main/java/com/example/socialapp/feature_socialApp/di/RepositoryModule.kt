@@ -6,6 +6,8 @@ import com.example.socialapp.feature_socialApp.feature_Interests.data.repository
 import com.example.socialapp.feature_socialApp.feature_Interests.domain.repository.InterestRepository
 import com.example.socialapp.feature_socialApp.feature_UserProfile.data.repository.UserProfileRepositoryImpl
 import com.example.socialapp.feature_socialApp.feature_UserProfile.domain.repository.UserProfileRepository
+import com.example.socialapp.feature_socialApp.feature_block.data.repository.BlockRepositoryImpl
+import com.example.socialapp.feature_socialApp.feature_block.domain.repository.BlockRepository
 import com.example.socialapp.feature_socialApp.feature_communication.data.repository.CommunicationRepositoryImpl
 import com.example.socialapp.feature_socialApp.feature_communication.domain.repository.CommunicationRepository
 import com.example.socialapp.feature_socialApp.feature_completeProfile.data.repository.CompleteProfileRepositoryImpl
@@ -136,4 +138,7 @@ abstract class RepositoryModule {
     // RepositoryModule
     @Binds
     abstract fun bindEmailVerificationRepository(impl: EmailVerificationRepositoryImpl): EmailVerificationRepository
+
+    @Binds
+    abstract fun bindBlockRepository(impl : BlockRepositoryImpl) : BlockRepository
 }

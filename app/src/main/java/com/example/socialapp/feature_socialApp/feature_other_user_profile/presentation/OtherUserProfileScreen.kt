@@ -3,6 +3,7 @@ package com.example.socialapp.feature_socialApp.feature_other_user_profile.prese
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -23,6 +24,7 @@ import com.example.socialapp.feature_socialApp.feature_other_user_profile.presen
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.state.FollowButtonState
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.state.MessageState
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.state.OtherUserProfileResultState
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -70,6 +72,12 @@ class OtherUserProfileScreen : AppCompatActivity() {
         val isMyProfile = viewModel.isMyProfile(otherUserId)
         binding.followButtonContainer.isVisible = !isMyProfile
         binding.btnMessage.isVisible = !isMyProfile
+        binding.btnMore.isVisible = !isMyProfile
+        binding.btnMore.setOnClickListener { showMoreMenu(otherUserId) }
+        binding.btnUnblock.setOnClickListener {
+            viewModel.onEvents(OtherUserProfileEvents.Unblock(otherUserId))
+        }
+        if (!isMyProfile) viewModel.observeBlockState(otherUserId)
 
         viewModel.getOtherUserMetaData(otherUserId)
         viewModel.determineMessageButtonState(otherUserId)
@@ -108,7 +116,7 @@ class OtherUserProfileScreen : AppCompatActivity() {
 
         binding.btnMessage.setOnClickListener {
             val state = viewModel.uiState.value.otherUserProfileResultState
-            if (state is OtherUserProfileResultState.Success){
+            if (state is OtherUserProfileResultState.Success) {
                 val otherUser = state.user
                 val otherUserName = otherUser.name
                 val otherUserProfileImage = otherUser.userProfileImage
@@ -209,10 +217,51 @@ class OtherUserProfileScreen : AppCompatActivity() {
                             }
                         )
 
+                        binding.blockedLayout.isVisible = state.isBlocked
+                        binding.btnUnblock.isEnabled = !state.isBlockLoading
+                        binding.btnMore.isEnabled = !state.isBlockLoading
+                        binding.followButtonContainer.isVisible = !isMyProfile && !state.isBlocked
+                        binding.btnMessage.isVisible = !isMyProfile && !state.isBlocked
+                        binding.otherUserTabLayout.isVisible = !state.isBlocked
+                        binding.otherUserProfileViewPager.isVisible = !state.isBlocked
+
+                    }
+                }
+                launch {
+                    viewModel.events.collect { event ->
+                        if (event is OtherUserProfileEvents.BlockFailed) {
+                            Toast.makeText(
+                                this@OtherUserProfileScreen, R.string.block_failed, Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 }
             }
         }
 
+    }
+
+    private fun showMoreMenu(userId: String) {
+        val isBlocked = viewModel.uiState.value.isBlocked
+        PopupMenu(this, binding.btnMore).apply {
+            menu.add(if (isBlocked) R.string.unblock_user else R.string.block_user)
+            setOnMenuItemClickListener {
+                if (isBlocked) viewModel.onEvents(OtherUserProfileEvents.Unblock(userId))
+                else confirmBlock(userId)
+                true
+            }
+            show()
+        }
+    }
+
+    private fun confirmBlock(userId: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.block_title, binding.tvUserName.text))
+            .setMessage(R.string.block_message)
+            .setPositiveButton(R.string.block_user) { _, _ ->
+                viewModel.onEvents(OtherUserProfileEvents.Block(userId))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 }

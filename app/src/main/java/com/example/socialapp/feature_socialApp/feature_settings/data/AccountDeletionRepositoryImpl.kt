@@ -314,6 +314,7 @@ class AccountDeletionRepositoryImpl @Inject constructor(
         val me = userDoc(uid)
         deleteAll(me.collection(FireStoreSubCollections.NOTIFICATIONS))
         deleteAll(me.collection(FireStoreSubCollections.SETTINGS))
+        deleteAll(me.collection(FireStoreSubCollections.BLOCKED))
     }
 
     // ── Step 9 ────────────────────────────────────────────────────────

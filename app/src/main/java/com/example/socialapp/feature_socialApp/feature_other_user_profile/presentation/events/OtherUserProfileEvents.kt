@@ -4,4 +4,7 @@ sealed class OtherUserProfileEvents {
     data class Follow(val otherUserId : String) : OtherUserProfileEvents()
     data class UnFollow ( val otherUserId : String) : OtherUserProfileEvents()
     data class ToggleFollow(val otherUserId: String) : OtherUserProfileEvents()
+    data class Block(val otherUserId: String) : OtherUserProfileEvents()
+    data class Unblock(val otherUserId: String) : OtherUserProfileEvents()
+    data object BlockFailed : OtherUserProfileEvents()
 }

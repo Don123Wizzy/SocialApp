@@ -62,6 +62,7 @@ import com.example.socialapp.feature_socialApp.feature_other_user_profile.presen
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.exp
@@ -343,7 +344,11 @@ class ChatActivity : AppCompatActivity() {
                 launch { viewModel.chatListItems.collect { chatAdapter.submitList(it) } }
                 launch { viewModel.events.collect(::handleEvent) }
                 launch { viewModel.otherUserStatus.collect { binding.chatUserSubtitle.text = it } }
-                launch { viewModel.otherUserAccountExists.collect { showAccountState(it) } }
+                launch {
+                    combine(viewModel.otherUserAccountExists, viewModel.isOtherUserBlocked) { exists, blocked ->
+                        exists to blocked
+                    }.collect { (exists, blocked) -> showAccountState(exists, blocked) }
+                }
             }
         }
     }
@@ -370,14 +375,21 @@ class ChatActivity : AppCompatActivity() {
     }
 
     // Switches the chat between "normal" and "the other person deleted their account"
-    private fun showAccountState(exists: Boolean) {
-        binding.messageInputRow.isVisible = exists          // the input bar gives way to the banner
-        binding.deletedAccountBanner.isVisible = !exists
-        binding.chatUserSubtitle.isVisible = exists          // "online/offline" makes no sense any more
+    // Switches the chat between "normal", "they deleted their account" and "you blocked them"
+    private fun showAccountState(exists: Boolean, blocked: Boolean) {
+        val canWrite = exists && !blocked
+        binding.messageInputRow.isVisible = canWrite         // the input bar gives way to the banner
+        binding.deletedAccountBanner.isVisible = !canWrite
+        binding.deletedAccountBanner.setText(
+            if (!exists) R.string.chat_deleted_banner else R.string.chat_blocked_banner
+        )
+        binding.chatUserSubtitle.isVisible = canWrite
 
         if (!exists) {
             binding.chatUserName.setText(R.string.chat_deleted_user)
             binding.chatProfileImage.setImageResource(R.drawable.ic_profile_icon)
+        }
+        if (!canWrite) {
             hideReplyPreview()                               // a half-made reply can't be sent now
             binding.messageInput.clearFocus()
             WindowCompat.getInsetsController(window, binding.root).hide(WindowInsetsCompat.Type.ime())

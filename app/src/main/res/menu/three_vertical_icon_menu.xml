@@ -9,4 +9,8 @@
         android:id="@+id/menu_media_links_file"
         android:title="Media, links and files" />
 
+    <item
+        android:id="@+id/menu_block"
+        android:title="@string/block_user" />
+
 </menu>

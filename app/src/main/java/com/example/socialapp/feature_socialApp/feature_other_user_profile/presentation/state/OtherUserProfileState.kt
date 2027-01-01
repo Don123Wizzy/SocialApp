@@ -4,5 +4,7 @@ data class OtherUserProfileState(
     val otherUserProfileResultState: OtherUserProfileResultState = OtherUserProfileResultState.Initial,
     val messageState: MessageState = MessageState.Initial,
     val followButtonState: FollowButtonState = FollowButtonState.Idle,
-    val isFollowing : Boolean = false
+    val isFollowing : Boolean = false,
+    val isBlocked : Boolean = false,
+    val isBlockLoading : Boolean = false
 )

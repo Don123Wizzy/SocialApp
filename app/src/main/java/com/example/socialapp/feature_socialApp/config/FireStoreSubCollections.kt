@@ -12,4 +12,5 @@ object FireStoreSubCollections {
     const val SETTINGS = "settings"
     // FireStoreSubCollections: add
     const val REPLIES = "replies"
+    const val BLOCKED = "blocked"
 }

@@ -2,6 +2,9 @@ package com.example.socialapp.feature_socialApp.feature_other_user_profile.prese
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.BlockUserUseCase
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.ObserveBlockedUserIdsUseCase
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.UnblockUserUseCase
 import com.example.socialapp.feature_socialApp.feature_communication.domain.use_case.GetCurrentUserIdUseCase
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.domain.error.OtherUserProfileError
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.domain.error.OtherUserProfileException
@@ -32,7 +35,10 @@ class OtherUserProfileViewModel @Inject constructor(
     private val getCurrentUserFollowingIds: GetCurrentUserFollowingIds,
     private val followUseCase: FollowUseCase,
     private val unFollowUseCase: UnFollowUseCase,
-    private val getCurrentUserIdUseCase: GetCurrentUserIdUseCase
+    private val getCurrentUserIdUseCase: GetCurrentUserIdUseCase,
+    private val observeBlockedUserIdsUseCase: ObserveBlockedUserIdsUseCase,
+    private val blockUserUseCase: BlockUserUseCase,
+    private val unblockUserUseCase: UnblockUserUseCase
 ) : ViewModel() {
 
     // True when you opened your own profile from one of your posts
@@ -201,6 +207,29 @@ class OtherUserProfileViewModel @Inject constructor(
                     }
                 }
             }
+            is OtherUserProfileEvents.Block -> changeBlock(event.otherUserId, block = true)
+            is OtherUserProfileEvents.Unblock -> changeBlock(event.otherUserId, block = false)
+            OtherUserProfileEvents.BlockFailed -> Unit      // only sent to the screen
+        }
+    }
+
+    private fun changeBlock(userId: String, block: Boolean) {
+        if (_uiState.value.isBlockLoading) return
+        _uiState.update { it.copy(isBlockLoading = true) }
+
+        viewModelScope.launch {
+            val result = if (block) blockUserUseCase(userId) else unblockUserUseCase(userId)
+            _uiState.update { it.copy(isBlockLoading = false) }
+            if (result.isFailure) sendOneTimeEvents(OtherUserProfileEvents.BlockFailed)
+            // On success, observeBlockState() below updates the screen
+        }
+    }
+
+    fun observeBlockState(userId: String) {
+        viewModelScope.launch {
+            observeBlockedUserIdsUseCase().collect { blockedIds ->
+                _uiState.update { it.copy(isBlocked = userId in blockedIds) }
+            }
         }
     }
 
@@ -241,6 +270,7 @@ class OtherUserProfileViewModel @Inject constructor(
             val followingUserIds: Flow<Set<String>> = getCurrentUserFollowingIds()
             followingUserIds.collect { it ->
                 if (it.contains(otherUserId)) {
+                    alreadyFollowed.add(otherUserId)
                     _uiState.update { state ->
                         state.copy(
                             messageState = MessageState.Enable,
@@ -248,6 +278,7 @@ class OtherUserProfileViewModel @Inject constructor(
                         )
                     }
                 }else {
+                    alreadyFollowed.remove(otherUserId)
                     _uiState.update { state ->
                         state.copy(
                             messageState = MessageState.Initial,
