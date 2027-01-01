@@ -333,13 +333,14 @@
 
 
     <!-- Block User -->
-    <string name="block_user">Block</string>
-    <string name="unblock_user">Unblock</string>
+    <string name="block_user">Block User</string>
+    <string name="unblock_user">Unblock User</string>
     <string name="block_title">Block %1$s?</string>
     <string name="block_message">You won\'t be able to message, follow, like or comment on each other\'s posts. You\'ll also stop following each other. They won\'t be told.</string>
     <string name="blocked_notice">You blocked this person</string>
     <string name="block_failed">Couldn\'t do that. Check your connection and try again.</string>
-    <string name="chat_blocked_banner">You blocked this person. Unblock them from their profile to send messages.</string>
+    <string name="chat_blocked_banner">You blocked this person. Tap ⋮ to unblock them.</string>
+
 
 
 

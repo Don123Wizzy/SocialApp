@@ -235,6 +235,21 @@ class ChatViewModel @Inject constructor(
         combine(receiverId, observeBlockedUserIdsUseCase()) { id, blockedIds -> id in blockedIds }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    private var blockInProgress = false
+
+    fun setBlocked(block: Boolean) {
+        val userId = receiverId.value
+        if (userId.isBlank() || blockInProgress) return
+        blockInProgress = true
+
+        viewModelScope.launch {
+            val result = if (block) blockUserUseCase(userId) else unblockUserUseCase(userId)
+            blockInProgress = false
+            if (result.isFailure) sendOneTime(ChatEvents.OneTimeEvents.BlockFailed)
+            // On success, isOtherUserBlocked changes and the banner appears or disappears
+        }
+    }
+
     // ═════════════════════════════════════════════════════════════════════
     // 4. EVENTS ENTRY POINT
     // ═════════════════════════════════════════════════════════════════════

@@ -61,6 +61,7 @@ import com.example.socialapp.feature_socialApp.feature_login.presentation.LoginS
 import com.example.socialapp.feature_socialApp.feature_other_user_profile.presentation.OtherUserProfileScreen
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -121,7 +122,6 @@ class ChatActivity : AppCompatActivity() {
     }
 
 
-
     // ChatSearchActivity activity launcher
     private val searchLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -142,7 +142,10 @@ class ChatActivity : AppCompatActivity() {
 
         val recycler = binding.chatMessagesRecyclerView
         val topOffset = (80 * resources.displayMetrics.density).toInt()
-        (recycler.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(position, topOffset)
+        (recycler.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(
+            position,
+            topOffset
+        )
 
         // Quick flash so the user can see which message it is.
         recycler.postDelayed({
@@ -207,7 +210,7 @@ class ChatActivity : AppCompatActivity() {
     // ═════════════════════════════════════════════════════════════════════
 
     private fun viewUserProfile() {
-        Log.d("OtherUserId_Value", "otherUserId = $otherUserId" )
+        Log.d("OtherUserId_Value", "otherUserId = $otherUserId")
         binding.chatToolbar.setOnClickListener {
             viewModel.onEvents(
                 ChatEvents.OpenOtherUserProfile(receiverId = otherUserId)
@@ -345,7 +348,10 @@ class ChatActivity : AppCompatActivity() {
                 launch { viewModel.events.collect(::handleEvent) }
                 launch { viewModel.otherUserStatus.collect { binding.chatUserSubtitle.text = it } }
                 launch {
-                    combine(viewModel.otherUserAccountExists, viewModel.isOtherUserBlocked) { exists, blocked ->
+                    combine(
+                        viewModel.otherUserAccountExists,
+                        viewModel.isOtherUserBlocked
+                    ) { exists, blocked ->
                         exists to blocked
                     }.collect { (exists, blocked) -> showAccountState(exists, blocked) }
                 }
@@ -370,6 +376,9 @@ class ChatActivity : AppCompatActivity() {
 
             }
 
+            ChatEvents.OneTimeEvents.BlockFailed ->
+                Toast.makeText(this, R.string.block_failed, Toast.LENGTH_SHORT).show()
+
             else -> Unit
         }
     }
@@ -378,7 +387,8 @@ class ChatActivity : AppCompatActivity() {
     // Switches the chat between "normal", "they deleted their account" and "you blocked them"
     private fun showAccountState(exists: Boolean, blocked: Boolean) {
         val canWrite = exists && !blocked
-        binding.messageInputRow.isVisible = canWrite         // the input bar gives way to the banner
+        binding.messageInputRow.isVisible =
+            canWrite         // the input bar gives way to the banner
         binding.deletedAccountBanner.isVisible = !canWrite
         binding.deletedAccountBanner.setText(
             if (!exists) R.string.chat_deleted_banner else R.string.chat_blocked_banner
@@ -392,7 +402,8 @@ class ChatActivity : AppCompatActivity() {
         if (!canWrite) {
             hideReplyPreview()                               // a half-made reply can't be sent now
             binding.messageInput.clearFocus()
-            WindowCompat.getInsetsController(window, binding.root).hide(WindowInsetsCompat.Type.ime())
+            WindowCompat.getInsetsController(window, binding.root)
+                .hide(WindowInsetsCompat.Type.ime())
         }
     }
 
@@ -401,29 +412,61 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private fun showChatOptionsMenu(anchorView: View) {
+        val isBlocked = viewModel.isOtherUserBlocked.value
+
         PopupMenu(this, anchorView, Gravity.END).apply {
             inflate(R.menu.three_vertical_icon_menu)
+
+            // The same item says "Block" or "Unblock"
+            menu.findItem(R.id.menu_block).apply {
+                setTitle(if (isBlocked) R.string.unblock_user else R.string.block_user)
+                isVisible =
+                    viewModel.otherUserAccountExists.value   // nobody to block if the account is gone
+            }
+
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     R.id.menu_search_conversation -> {
                         searchLauncher.launch(
-                            ChatSearchActivity.createIntent(this@ChatActivity, otherUserId, otherUserName)
+                            ChatSearchActivity.createIntent(
+                                this@ChatActivity,
+                                otherUserId,
+                                otherUserName
+                            )
                         )
                         true
                     }
 
                     R.id.menu_media_links_file -> {
                         startActivity(
-                            ChatMediaActivity.createIntent(this@ChatActivity, otherUserId, otherUserName)
+                            ChatMediaActivity.createIntent(
+                                this@ChatActivity,
+                                otherUserId,
+                                otherUserName
+                            )
                         )
+                        true
+                    }
+
+                    R.id.menu_block -> {
+                        if (isBlocked) viewModel.setBlocked(false) else confirmBlock()
                         true
                     }
 
                     else -> false
                 }
             }
-            show()   // ← this was missing
+            show()
         }
+    }
+
+    private fun confirmBlock() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.block_title, otherUserName))
+            .setMessage(R.string.block_message)
+            .setPositiveButton(R.string.block_user) { _, _ -> viewModel.setBlocked(true) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     // ═════════════════════════════════════════════════════════════════════
