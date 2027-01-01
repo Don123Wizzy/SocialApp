@@ -10,6 +10,7 @@ import com.example.socialapp.feature_socialApp.feature_profileFragment.domain.us
 import com.example.socialapp.feature_socialApp.feature_profileFragment.domain.use_case.SignOutUseCase
 import com.google.firebase.firestore.FirebaseFirestoreException
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,9 +25,8 @@ class ProfileFragmentViewModel @Inject constructor(
     private val signOutUseCase: SignOutUseCase,
     private val userPresenceRepository: UserPresenceRepository
 ) : ViewModel() {
-    init {
-        getUserProfilePicAndUserName()
-    }
+    private var profileJob: Job? = null
+
 
     private val _events = Channel<ProfileFragmentEvents>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
@@ -39,6 +39,10 @@ class ProfileFragmentViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(ProfileFragmentState())
     val uiState = _uiState.asStateFlow()
+
+    init {
+        getUserProfilePicAndUserName()
+    }
 
     fun onEvents(events: ProfileFragmentEvents) {
         when (events) {
@@ -76,7 +80,7 @@ class ProfileFragmentViewModel @Inject constructor(
     }
 
     private fun getUserProfilePicAndUserName (){
-        viewModelScope.launch {
+        profileJob = viewModelScope.launch {
             try {
                 val result = getUserProfilePicAndUserNameUseCase()
                 result.collect { collectedUserDocument ->

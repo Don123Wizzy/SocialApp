@@ -57,9 +57,14 @@ class EditProfileScreen : AppCompatActivity() {
                             binding.etProfile1.setText(it.shortBio)
                         }
 
-                        binding.saveProgress.isVisible = it.isSaving
-                        binding.btnSave.isEnabled = !it.isSaving
-                        binding.btnSave.text = if (it.isSaving) "" else "Save"
+                        val busy = it.isLoading || it.isSaving
+                        binding.etFullName.isEnabled = !busy
+                        binding.etJobTitle.isEnabled = !busy
+                        binding.etProfile.isEnabled = !busy
+
+                        binding.saveProgress.isVisible = busy
+                        binding.btnSave.isEnabled = !busy && it.fullName.isNotBlank()   // a name is required
+                        binding.btnSave.text = if (busy) "" else "Save"
 
                     }
                 }
@@ -80,6 +85,13 @@ class EditProfileScreen : AppCompatActivity() {
                                     this@EditProfileScreen, editProfileEvents.errorMessage,
                                     Toast.LENGTH_SHORT
                                 ).show()
+                            }
+
+                            is EditProfileEvents.ProfileLoadFailed -> {
+                                Toast.makeText(
+                                    this@EditProfileScreen, editProfileEvents.errorMessage, Toast.LENGTH_SHORT
+                                ).show()
+                                finish()     // nothing to edit without the saved details
                             }
 
                             else -> {}

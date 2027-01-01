@@ -9,4 +9,5 @@ sealed class EditProfileEvents {
     data class FireStoreSavedProfileFailedEvent(val errorMessage: String) : EditProfileEvents()
 
     data class FireStoreSavedProfileSuccessEvent(val successMessage: String) : EditProfileEvents()
+    data class ProfileLoadFailed(val errorMessage: String) : EditProfileEvents()
 }
