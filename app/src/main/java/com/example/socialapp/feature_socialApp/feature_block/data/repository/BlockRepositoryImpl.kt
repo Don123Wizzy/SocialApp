@@ -3,8 +3,10 @@ package com.example.socialapp.feature_socialApp.feature_block.data.repository
 
 import com.example.socialapp.feature_socialApp.config.FireStoreCollections
 import com.example.socialapp.feature_socialApp.config.FireStoreSubCollections
+import com.example.socialapp.feature_socialApp.feature_block.domain.model.BlockedUser
 import com.example.socialapp.feature_socialApp.feature_block.domain.repository.BlockRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.snapshots
@@ -73,6 +75,29 @@ class BlockRepositoryImpl @Inject constructor(
             tx.delete(blockEntry)
             null
         }.await()
+    }
+
+    override fun observeBlockedUsers(): Flow<List<BlockedUser>> {
+        val myId = auth.currentUser?.uid ?: return flowOf(emptyList())
+        return userDoc(myId).collection(FireStoreSubCollections.BLOCKED)
+            .snapshots()
+            .map { snapshot -> loadProfiles(snapshot.documents.map { it.id }) }
+    }
+
+    // 10 people per query, and alphabetical at the end
+    private suspend fun loadProfiles(ids: List<String>): List<BlockedUser> {
+        val profiles = ids.chunked(10).flatMap { group ->
+            firestore.collection(FireStoreCollections.USERS)
+                .whereIn(FieldPath.documentId(), group).get().await().documents
+        }.associateBy { it.id }
+
+        return ids.map { id ->
+            BlockedUser(
+                userId = id,
+                name = profiles[id]?.getString("name"),
+                profileImage = profiles[id]?.getString("userProfileImage")
+            )
+        }.sortedBy { it.name.orEmpty().lowercase() }
     }
 
     // Time limit + turning every failure into a Result

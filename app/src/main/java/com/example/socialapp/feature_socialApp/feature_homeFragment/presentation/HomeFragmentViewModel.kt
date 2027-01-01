@@ -1,10 +1,10 @@
 package com.example.socialapp.feature_socialApp.feature_homeFragment.presentation
 
 import androidx.lifecycle.ViewModel
-import kotlin.time.Duration.Companion.seconds
 import androidx.lifecycle.viewModelScope
 import com.example.socialapp.data.Post
 import com.example.socialapp.feature_socialApp.data.repository.UserPresenceRepository
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.ObserveBlockedUserIdsUseCase
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkError
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.GetPostFromLinkException
 import com.example.socialapp.feature_socialApp.feature_homeFragment.domain.error.PostException
@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 
 private const val LIMIT_SIZE = 10
 
@@ -63,6 +64,7 @@ class HomeFragmentViewModel @Inject constructor(
     private val observeUnreadCountUseCase: ObserveUnreadCountUseCase,
     private val getCurrentUserProfileUseCase: GetCurrentUserProfileUseCase,
     private val observePostUpdatesUseCase: ObservePostUpdatesUseCase,
+    private val observeBlockedUserIdsUseCase: ObserveBlockedUserIdsUseCase,
     private val userPresenceRepository: UserPresenceRepository  // tracks whether the signed-in user is online
 ) : ViewModel() {
 
@@ -93,6 +95,11 @@ class HomeFragmentViewModel @Inject constructor(
         getFollowingUserIdsUseCase()
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    // Everyone I blocked. Their posts never appear in my feed.
+    private val blockedUserIds: StateFlow<Set<String>> =
+        observeBlockedUserIdsUseCase()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
     // The user's own name and photo for the header, updated live
     val currentUserProfile: StateFlow<CurrentUserProfile> =
         getCurrentUserProfileUseCase()
@@ -117,6 +124,7 @@ class HomeFragmentViewModel @Inject constructor(
     // Everything above must be declared BEFORE init, because init starts loading straight away
     init {
         observeFollowRelationship()
+        observeBlockedUsers()
         getInitialPaginatedPosts()
         userPresenceRepository.observeConnection()
     }
@@ -345,10 +353,11 @@ class HomeFragmentViewModel @Inject constructor(
     // 8. PAGINATION (10 posts at a time)
     // ═════════════════════════════════════════════════════════════════════
 
-    // First page
+
     // First page
     private fun getInitialPaginatedPosts() {
         _uiState.update { it.copy(isInitialLoading = true) }
+        loadMoreIfEmpty()
 
         viewModelScope.launch {
             // Wait (briefly) until the follow list has loaded once, so the buttons don't flash the wrong state.
@@ -411,8 +420,11 @@ class HomeFragmentViewModel @Inject constructor(
                 )
             }
             sendOneTimeEvents(
-                HomeFragmentEvents.OneTimeEvents.FeedRefreshed(fresh.count { it.timestamp > newestBefore })
+                HomeFragmentEvents.OneTimeEvents.FeedRefreshed(
+                    fresh.count { it.timestamp > newestBefore && it.userId !in blockedUserIds.value }
+                )
             )
+            loadMoreIfEmpty()
         }
     }
 
@@ -421,9 +433,31 @@ class HomeFragmentViewModel @Inject constructor(
         if (_uiState.value.isLoadingMore || _uiState.value.isRefreshing) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingMore = true) }   // shows the pagination spinner
-            loadNextPageSuspend()
+            val before = _uiState.value.posts.size
+            do {
+                _uiState.update { it.copy(isLoadingMore = true) }   // shows the pagination spinner
+                loadNextPageSuspend()
+                // A page with only blocked people's posts adds nothing, so get the one after it
+            } while (_uiState.value.posts.size == before && _uiState.value.hasMorePosts)
         }
+    }
+
+    // Blocking someone removes their posts from the screen straight away
+    private fun observeBlockedUsers() {
+        viewModelScope.launch {
+            blockedUserIds.collect { blocked ->
+                _uiState.update { state ->
+                    state.copy(posts = state.posts.filterNot { it.userId in blocked })
+                }
+                loadMoreIfEmpty()
+            }
+        }
+    }
+
+    // Everything loaded so far was by blocked people, but older posts exist
+    private fun loadMoreIfEmpty() {
+        val state = _uiState.value
+        if (state.posts.isEmpty() && state.hasMorePosts && !state.isInitialLoading) getNextPaginatedPosts()
     }
 
     // Shared by getNextPaginatedPosts() and the "find a post from a link" loop
@@ -556,12 +590,14 @@ class HomeFragmentViewModel @Inject constructor(
         sendOneTimeEvents(HomeFragmentEvents.OneTimeEvents.PostActionFailed(failure))
     }
 
-    // The ONE place that sets "Following" / "Follow" on posts. Whoever calls it passes the CURRENT follow list.
+    // Every post passes through here on its way to the screen: posts by blocked people are dropped,
+    // and "Following" / "Follow" is set from the CURRENT follow list.
     private fun List<Post>.withFollowState(following: Set<String>): List<Post> =
-        map { post ->
-            val nowFollowing = post.userId != null && post.userId in following
-            if (post.isFollowing == nowFollowing) post else post.copy(isFollowing = nowFollowing)
-        }
+        filterNot { it.userId in blockedUserIds.value }
+            .map { post ->
+                val nowFollowing = post.userId != null && post.userId in following
+                if (post.isFollowing == nowFollowing) post else post.copy(isFollowing = nowFollowing)
+            }
 
     private companion object {
         // Only the newest pages are watched live. Older ones stay as loaded until the next refresh.

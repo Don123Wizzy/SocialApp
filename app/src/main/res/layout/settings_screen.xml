@@ -57,6 +57,8 @@
                 style="@style/SettingsSectionLabel"
                 android:text="@string/settings_section_account" />
 
+            <include android:id="@+id/rowBlocked" layout="@layout/settings_value_row" />
+
             <include android:id="@+id/rowDeleteAccount" layout="@layout/settings_value_row" />
 
 

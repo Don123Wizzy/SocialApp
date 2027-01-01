@@ -93,6 +93,8 @@
         <activity android:name=".feature_socialApp.feature_settings.presentation.DeleteAccountScreen" android:exported="false" />
         <activity android:name=".feature_socialApp.feature_report.presentation.ReportActivity" android:exported="false" />
 
+        <activity android:name=".feature_socialApp.feature_block.presentation.BlockedUsersScreen" android:exported="false" />
+
         <activity android:name=".feature_socialApp.feature_login.presentation.VerifyEmailScreen" android:exported="false" />
 
         <activity

@@ -1,5 +1,6 @@
 package com.example.socialapp.feature_socialApp.feature_settings.presentation
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
@@ -14,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.socialapp.R
 import com.example.socialapp.databinding.SettingsScreenBinding
 import com.example.socialapp.databinding.SettingsSwitchRowBinding
+import com.example.socialapp.feature_socialApp.feature_block.presentation.BlockedUsersScreen
 import com.example.socialapp.feature_socialApp.feature_notification.domain.model.NotificationType
 import com.example.socialapp.feature_socialApp.feature_settings.domain.model.ThemeMode
 import com.google.android.material.color.MaterialColors
@@ -65,6 +67,12 @@ class SettingsScreen : AppCompatActivity() {
         binding.rowTheme.tvRowTitle.setText(R.string.settings_appearance)
         binding.rowTheme.root.setOnClickListener {
             showThemeDialog(viewModel.uiState.value.themeMode)
+        }
+        binding.rowBlocked.ivRowIcon.setImageResource(R.drawable.ic_settings_block)
+        binding.rowBlocked.tvRowTitle.setText(R.string.blocked_people)
+        binding.rowBlocked.tvRowValue.isGone = true
+        binding.rowBlocked.root.setOnClickListener {
+            startActivity(Intent(this, BlockedUsersScreen::class.java))
         }
 
         // The "danger" row: red icon and title so it can't be mistaken for a normal setting

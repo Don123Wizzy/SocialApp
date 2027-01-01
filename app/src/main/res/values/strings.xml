@@ -340,6 +340,9 @@
     <string name="blocked_notice">You blocked this person</string>
     <string name="block_failed">Couldn\'t do that. Check your connection and try again.</string>
     <string name="chat_blocked_banner">You blocked this person. Tap ⋮ to unblock them.</string>
+    <string name="blocked_people">Blocked people</string>
+    <string name="blocked_empty">You haven\'t blocked anyone.</string>
+    <string name="blocked_load_failed">Couldn\'t load the list. Check your connection and open this screen again.</string>
 
 
 

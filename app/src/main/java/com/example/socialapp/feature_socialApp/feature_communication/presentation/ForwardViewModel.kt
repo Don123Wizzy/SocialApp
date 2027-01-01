@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudinary.android.uploadwidget.utils.MediaType
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.ObserveBlockedUserIdsUseCase
 import com.example.socialapp.feature_socialApp.feature_communication.domain.model.MediaItem
 import com.example.socialapp.feature_socialApp.feature_communication.domain.model.Message
 import com.example.socialapp.feature_socialApp.feature_communication.domain.use_case.ForwardMessageUseCase
@@ -63,7 +64,8 @@ class ForwardViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle, // Hilt fills it with the bottom sheet's arguments
     observeConversationUseCase: ObserveConversationUseCase,
     private val getMessageIdUseCase: GetMessageIdUseCase,
-    private val forwardMessageUseCase: ForwardMessageUseCase
+    private val forwardMessageUseCase: ForwardMessageUseCase,
+    private val observeBlockedUserIdsUseCase: ObserveBlockedUserIdsUseCase
 ) : ViewModel() {
 
     /** The message being forwarded, rebuilt from the sheet's arguments. */
@@ -98,6 +100,9 @@ class ForwardViewModel @Inject constructor(
 
     // flow { emitAll(...) } also catches an exception thrown while creating the flow.
     private val conversations: Flow<Loaded> = flow { emitAll(observeConversationUseCase()) }
+        .combine(observeBlockedUserIdsUseCase()) { list, blocked ->
+            list.filterNot { it.otherUserId in blocked }
+        }
         .map { list ->
             Loaded(
                 conversations = list

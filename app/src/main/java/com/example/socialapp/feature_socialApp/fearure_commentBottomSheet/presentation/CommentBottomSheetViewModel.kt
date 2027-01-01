@@ -16,6 +16,7 @@ import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.use_case.ObserveLikedCommentsUseCase
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.use_case.ObserveRepliesUseCase
 import com.example.socialapp.feature_socialApp.fearure_commentBottomSheet.domain.use_case.ToggleCommentLikeUseCase
+import com.example.socialapp.feature_socialApp.feature_block.domain.use_case.ObserveBlockedUserIdsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -48,7 +49,8 @@ class CommentBottomSheetViewModel @Inject constructor(
     private val toggleCommentLikeUseCase: ToggleCommentLikeUseCase,
     private val editCommentUseCase: EditCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
-    private val getCommentUserIdUseCase: GetCommentUserIdUseCase
+    private val getCommentUserIdUseCase: GetCommentUserIdUseCase,
+    private val observeBlockedUserIdsUseCase: ObserveBlockedUserIdsUseCase
 ) : ViewModel() {
 
     private val _oneTimeEvents = Channel<CommentBottomSheetEvents>(Channel.BUFFERED)
@@ -172,7 +174,8 @@ class CommentBottomSheetViewModel @Inject constructor(
 
     // ═════════ The list ═════════
 
-    // Streams become one list: the comments, which of them I liked, and the replies of the open ones
+    // Streams become one list: the comments, which of them I liked, the replies of the open ones,
+// and who I blocked
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun loadComments(documentId: String) {
         // The sheet is rebuilt on rotation and asks again: the streams are already running
@@ -204,8 +207,9 @@ class CommentBottomSheetViewModel @Inject constructor(
                 getCommentUseCase(documentId),
                 observeLikedCommentsUseCase(documentId),
                 repliesByParent,
-                expandedReplies
-            ) { comments, likedIds, replies, limits ->
+                expandedReplies,
+                observeBlockedUserIdsUseCase()
+            ) { comments, likedIds, replies, limits, blockedIds ->
                 // The two screen-only fields: did I like it, and is it mine
                 fun CommentModel.forScreen() = copy(
                     isLiked = commentId?.let { it in likedIds } == true,
@@ -214,25 +218,29 @@ class CommentBottomSheetViewModel @Inject constructor(
                 buildItems(
                     comments.map { it.forScreen() },
                     replies.mapValues { (_, list) -> list.map { it.forScreen() } },
-                    limits
+                    limits,
+                    blockedIds
                 )
             }
                 .catch { error -> Log.w("CommentSheet", "Comments stream stopped", error) }
                 .collect { items -> _uiState.update { it.copy(items = items) } }
         }
     }
-
     // Lays out the rows: each comment, then (if it has replies) its replies and one toggle row
     private fun buildItems(
         comments: List<CommentModel>,
         repliesByParent: Map<String, List<CommentModel>>,
-        limits: Map<String, Int>
+        limits: Map<String, Int>,
+        blockedIds: Set<String>
     ): List<CommentListItem> = buildList {
         for (comment in comments) {
             val id = comment.commentId ?: continue
 
             // Old test data from the placeholder version: not shown at all
             if (comment.deletedAt != null) continue
+
+            // Comments by people I blocked, and the replies under them, are hidden
+            if (comment.userId in blockedIds) continue
 
             add(CommentListItem.Comment(comment))
 
@@ -245,7 +253,8 @@ class CommentBottomSheetViewModel @Inject constructor(
                 // Closed (or still loading): offer to open them. "View 1 reply" / "View 2 replies"
                 add(CommentListItem.RepliesToggle(id, replyCount, RepliesToggleMode.ShowReplies))
             } else {
-                loaded.forEach { add(CommentListItem.Comment(it)) }
+                loaded.filterNot { it.userId in blockedIds }
+                    .forEach { add(CommentListItem.Comment(it)) }
                 // A full page that doesn't cover every reply means there are more to fetch
                 val hasMore = loaded.size >= (limits[id] ?: 0) && replyCount > loaded.size
                 add(
