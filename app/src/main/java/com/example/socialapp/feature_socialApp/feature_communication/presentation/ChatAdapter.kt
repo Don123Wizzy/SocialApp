@@ -48,7 +48,6 @@ class ChatAdapter(
 
         private val mediaAdapter = MessageMediaAdapter(
             onMediaClick = { index ->
-                Log.d("MediaTap", "2. lambda reached, index=$index, boundMessage=${boundMessage?.messageId}")
                 boundMessage?.let { openMediaViewer(binding.root.context, it, boundUploads, index) }
             },
             onMediaLongClick = {
@@ -358,7 +357,7 @@ class ChatAdapter(
             val source = item.remoteUrl ?: item.localUri?.toString() ?: return@mapNotNull null
             ViewerItem(source, item.type)
         }
-        Log.d("MediaTap", "3. viewer items=${items.size}")
+
         if (items.isEmpty()) return
 
         context.startActivity(MediaViewerActivity.createIntent(context, items, startIndex))

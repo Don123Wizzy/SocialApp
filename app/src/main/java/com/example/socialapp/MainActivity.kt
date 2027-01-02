@@ -166,7 +166,6 @@ class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController
                         badge.number = totalUnReadMessagesCount
                         badge.isVisible = totalUnReadMessagesCount > 0
 
-                        Log.d("UNREAD_BADGE", "Total unread: $totalUnReadMessagesCount")
                     }
                 }
 
@@ -209,7 +208,7 @@ class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController
     // Called when an already-existing Activity receives a new App Link Intent
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Log.d("DEEP_LINK", "MainActivity onNewIntent: ${intent.data}")
+
         handleDeepLink(intent)
     }
 

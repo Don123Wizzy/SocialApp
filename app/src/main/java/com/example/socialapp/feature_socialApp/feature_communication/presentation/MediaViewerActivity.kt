@@ -40,7 +40,6 @@ class MediaViewerActivity : androidx.appcompat.app.AppCompatActivity() {
     private lateinit var pagerAdapter: MediaViewerPagerAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        Log.d("MediaTap", "4. viewer activity opened")
         super.onCreate(savedInstanceState)
         binding = ActivityMediaViewerBinding.inflate(layoutInflater)
         enableEdgeToEdge()

@@ -63,7 +63,7 @@ class MessageMediaAdapter(
 
         init {
             binding.root.setOnClickListener {
-                Log.d("MediaTap", "1. tile clicked, position=$bindingAdapterPosition")
+
                 val position = bindingAdapterPosition
                 if (position != RecyclerView.NO_POSITION) onMediaClick(position)
             }

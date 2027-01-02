@@ -212,7 +212,6 @@ class ChatActivity : AppCompatActivity() {
     // ═════════════════════════════════════════════════════════════════════
 
     private fun viewUserProfile() {
-        Log.d("OtherUserId_Value", "otherUserId = $otherUserId")
         binding.chatToolbar.setOnClickListener {
             viewModel.onEvents(
                 ChatEvents.OpenOtherUserProfile(receiverId = otherUserId)
