@@ -48,6 +48,8 @@ import com.example.socialapp.feature_socialApp.feature_settings.data.SettingsRep
 import com.example.socialapp.feature_socialApp.feature_settings.domain.repository.AccountDeletionRepository
 import com.example.socialapp.feature_socialApp.feature_settings.domain.repository.AccountRepository
 import com.example.socialapp.feature_socialApp.feature_settings.domain.repository.SettingsRepository
+import com.example.socialapp.feature_socialApp.feature_terms.data.repository.TermsRepositoryImpl
+import com.example.socialapp.feature_socialApp.feature_terms.domain.repository.TermsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -141,4 +143,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindBlockRepository(impl : BlockRepositoryImpl) : BlockRepository
+
+    @Binds
+    abstract fun bindTermsRepository(impl: TermsRepositoryImpl): TermsRepository
 }

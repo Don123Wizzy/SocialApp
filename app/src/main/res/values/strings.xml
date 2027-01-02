@@ -363,6 +363,20 @@
     <string name="blocked_load_failed">Couldn\'t load the list. Check your connection and open this screen again.</string>
 
 
+    <!-- TERMS OF USE-->
+    <string name="terms_title">Before you continue</string>
+    <string name="terms_message">Kouventa is for adults, and everyone here follows the same rules. Please read these two pages first.</string>
+    <string name="terms_open_terms">Read the Terms of Use</string>
+    <string name="terms_open_privacy">Read the Privacy Policy</string>
+    <string name="terms_checkbox">I am 18 or older, and I agree to the Terms of Use and Privacy Policy.</string>
+    <string name="terms_continue">Agree and continue</string>
+    <string name="terms_failed">Couldn\'t save that. Check your connection and try again.</string>
+    <string name="terms_no_browser">No app found to open this page.</string>
+    <string name="settings_section_about">ABOUT</string>
+    <string name="settings_terms">Terms of Use</string>
+    <string name="settings_privacy">Privacy Policy</string>
+
+
 
 
 

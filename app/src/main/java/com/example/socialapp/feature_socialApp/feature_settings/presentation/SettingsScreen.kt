@@ -15,9 +15,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.socialapp.R
 import com.example.socialapp.databinding.SettingsScreenBinding
 import com.example.socialapp.databinding.SettingsSwitchRowBinding
+import com.example.socialapp.feature_socialApp.config.TermsConfig
 import com.example.socialapp.feature_socialApp.feature_block.presentation.BlockedUsersScreen
 import com.example.socialapp.feature_socialApp.feature_notification.domain.model.NotificationType
 import com.example.socialapp.feature_socialApp.feature_settings.domain.model.ThemeMode
+import com.example.socialapp.feature_socialApp.feature_terms.presentation.TermsScreen
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -85,6 +87,15 @@ class SettingsScreen : AppCompatActivity() {
         binding.rowDeleteAccount.root.setOnClickListener {
             startActivity(DeleteAccountScreen.createIntent(this, resume = false))
         }
+        binding.rowTerms.ivRowIcon.setImageResource(R.drawable.ic_settings_document)
+        binding.rowTerms.tvRowTitle.setText(R.string.settings_terms)
+        binding.rowTerms.tvRowValue.isGone = true
+        binding.rowTerms.root.setOnClickListener { TermsScreen.openPage(this, TermsConfig.TERMS_URL) }
+
+        binding.rowPrivacy.ivRowIcon.setImageResource(R.drawable.ic_settings_document)
+        binding.rowPrivacy.tvRowTitle.setText(R.string.settings_privacy)
+        binding.rowPrivacy.tvRowValue.isGone = true
+        binding.rowPrivacy.root.setOnClickListener { TermsScreen.openPage(this, TermsConfig.PRIVACY_URL) }
     }
 
     private fun fillSwitchRow(row: SettingsSwitchRowBinding, icon: Int, title: Int, subtitle: Int) {

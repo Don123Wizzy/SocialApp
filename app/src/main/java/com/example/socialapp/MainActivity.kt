@@ -20,11 +20,16 @@ import com.example.socialapp.databinding.ActivityMainBinding
 import com.example.socialapp.feature_socialApp.config.NavigationArgs
 import com.example.socialapp.feature_socialApp.feature_conversations.presentation.ConversationViewModel
 import com.example.socialapp.feature_socialApp.feature_homeFragment.presentation.HomeFragmentScreen
+import com.example.socialapp.feature_socialApp.feature_terms.presentation.TermsGate
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController {
+
+    @Inject
+    lateinit var termsGate: TermsGate
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private var bottomNavHeight = 0
@@ -70,6 +75,7 @@ class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController
         enableEdgeToEdge()
         supportActionBar?.hide()
         setContentView(binding.root)
+        termsGate.check(this)
 
 
 

@@ -101,6 +101,8 @@
             android:name=".feature_socialApp.feature_imageEditActivity.presentation.ImageCropScreen"
             android:screenOrientation="portrait" />
 
+        <activity android:name=".feature_socialApp.feature_terms.presentation.TermsScreen" android:exported="false" />
+
 
         <provider
             android:name="androidx.core.content.FileProvider"

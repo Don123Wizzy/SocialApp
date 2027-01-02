@@ -55,6 +55,13 @@
 
             <TextView
                 style="@style/SettingsSectionLabel"
+                android:text="@string/settings_section_about" />
+
+            <include android:id="@+id/rowTerms" layout="@layout/settings_value_row" />
+            <include android:id="@+id/rowPrivacy" layout="@layout/settings_value_row" />
+
+            <TextView
+                style="@style/SettingsSectionLabel"
                 android:text="@string/settings_section_account" />
 
             <include android:id="@+id/rowBlocked" layout="@layout/settings_value_row" />
