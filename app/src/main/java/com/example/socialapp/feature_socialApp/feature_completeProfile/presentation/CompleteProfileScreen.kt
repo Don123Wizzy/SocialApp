@@ -22,11 +22,16 @@ import com.example.socialapp.MainActivity
 import com.example.socialapp.R
 import com.example.socialapp.databinding.ActivityCompleteProfileScreenBinding
 import com.example.socialapp.feature_socialApp.feature_Interests.presentation.InterestScreen
+import com.example.socialapp.feature_socialApp.feature_terms.presentation.TermsGate
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class CompleteProfileScreen : AppCompatActivity() {
+
+    @Inject
+    lateinit var termsGate: TermsGate
     private lateinit var binding: ActivityCompleteProfileScreenBinding
     private val viewModel: CompleteProfileViewModel by viewModels()
 
@@ -75,6 +80,7 @@ class CompleteProfileScreen : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivityCompleteProfileScreenBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        termsGate.check(this)
         supportActionBar?.hide()
 
         // Obtained from the logic screen
