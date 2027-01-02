@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity(), HomeFragmentScreen.BottomNavController
 
 
 
+
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
 

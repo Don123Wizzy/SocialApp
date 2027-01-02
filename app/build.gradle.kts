@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.gms.google.services)
+    alias(libs.plugins.firebase.crashlytics)
     id("kotlin-parcelize")
 
 }
@@ -60,7 +61,7 @@ dependencies {
     implementation("androidx.emoji2:emoji2-emojipicker:1.7.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.firebase.crashlytics.buildtools)
+    implementation("com.google.firebase:firebase-crashlytics")
     implementation(libs.okhttp)
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
